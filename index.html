@@ -169,18 +169,15 @@ dialog .field{margin-top:12px}
 .pick-row{display:flex;gap:8px;margin-top:10px}
 .pick-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px}
 .pick-row select{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px}
-.surprise{flex:1;border:1.5px dashed var(--green);border-radius:10px;background:transparent;color:var(--green-ink);font-weight:650;padding:9px}
 .pick-body{padding:4px 18px 18px}
 .pick-body h3{margin:16px 0 6px;font-size:.88rem;color:var(--muted);font-weight:600}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;text-align:left;font-size:.93rem}
 .opt small{display:block;color:var(--muted);font-size:.75rem}
 .opt-sub{background:var(--surface);border-style:dashed}
-.lists-h{margin-top:22px!important;padding-top:12px;border-top:1px solid var(--line);color:var(--ink)!important}
 .opt.cur{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .pick-foot{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
 
-#lists textarea{min-height:46dvh;font-size:.9rem;line-height:1.5}
 .seg{display:flex;gap:4px;margin-top:10px;background:#E9EBE8;border-radius:10px;padding:3px}
 .seg button{flex:1;border:0;border-radius:8px;background:none;padding:7px 4px;font-size:.85rem;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:600}
@@ -608,31 +605,8 @@ summary.day-h{padding:4px 0}
       <input id="pick-custom" placeholder="Type your own" aria-label="Type your own task" enterkeyhint="done">
       <button class="btn" data-act="pick-custom">Use</button>
     </div>
-    <div class="pick-row">
-      <button class="surprise" data-act="pick-surprise">Surprise me</button>
-      <select id="pick-rep" aria-label="Repeat">
-        <option value="0">Just this day</option>
-        <option value="1">Every day</option>
-        <option value="2">Every 2 days</option>
-        <option value="3">Every 3 days</option>
-        <option value="7">Every week</option>
-        <option value="14">Every 2 weeks</option>
-      </select>
-    </div>
   </div>
   <div class="pick-body" id="pick-body"></div>
-</dialog>
-
-<dialog id="lists">
-  <h2>Edit task lists</h2>
-  <p>One task per line. Start a line with # to make a category.</p>
-  <div class="seg" id="lists-seg"></div>
-  <textarea class="field" id="lists-text" aria-label="Task list"></textarea>
-  <div class="btns">
-    <button class="btn" data-act="lists-save">Save lists</button>
-    <button class="btn ghost" data-act="lists-reset">Restore defaults</button>
-    <button class="btn ghost cancel" data-act="lists-close">Cancel</button>
-  </div>
 </dialog>
 
 <dialog id="event"><form method="dialog" autocomplete="off">
@@ -681,47 +655,6 @@ const diffDays = (a, b) => Math.round((Date.UTC(...b.split('-').map((v, i) => i 
 const todayKey = () => dkey(new Date());
 const isWeekend = k => [0, 6].includes(parse(k).getDay());
 
-/* ---------- task ideas ---------- */
-const MENU_NAMES = { morning: 'Morning', eveSmall: 'Evening small', eveBig: 'Big tasks' };
-const LIST_TABS = { ...MENU_NAMES, custom: 'Your tasks' };
-// extra slots pick from every list, merged by category name
-function menuCats(m) {
-  if (m !== 'all') return S.menus[m] || [];
-  const out = [];
-  for (const c of Object.values(S.menus).flat()) {
-    const hit = out.find(o => o.name === c.name);
-    if (hit) hit.tasks.push(...c.tasks.filter(t => !hit.tasks.includes(t)));
-    else out.push({ name: c.name, tasks: [...c.tasks] });
-  }
-  return out;
-}
-
-const DEFAULT_MENUS = {
-  morning: [
-    { name: 'Body', tasks: ['10 min stretch', 'Kettlebell swings (5 min)', 'Push-ups and rows'] },
-    { name: 'Mind', tasks: ['FE flashcards (10 min)', 'Read 10 pages', 'Plan the day'] },
-    { name: 'Home', tasks: ['Make the bed and tidy', 'Prep lunch'] },
-    { name: 'Outside', tasks: ['Walk outside'] },
-    { name: 'Faith', tasks: ['Morning prayer (5 min)', 'Read one scripture passage', 'Pray on the drive to work'] }
-  ],
-  eveSmall: [
-    { name: 'Study', tasks: ['FE practice: 5 problems', 'NEC: read one article'] },
-    { name: 'Home', tasks: ['Kitchen reset', "Lay out tomorrow's stuff"] },
-    { name: 'Connect', tasks: ['Call or text family', 'Text a friend'] },
-    { name: 'Plan', tasks: ['Plan a weekend trip', 'Scout a hunting or fishing spot on maps', 'Gear check and repair'] },
-    { name: 'Faith', tasks: ['Evening prayer before bed', 'Gratitude journal (3 things)', 'Devotional reading'] }
-  ],
-  eveBig: [
-    { name: 'Study', tasks: ['FE practice problems (1 hr)', 'FE review: one handbook topic', 'NEC study for the master exam', 'PTW / SKM practice on a sample study'] },
-    { name: 'Build', tasks: ['Stenlund project work (1 hr)', 'Project Raptor build session', 'CapitolWatch update or bug fix', 'SS Woodworks: build planter boxes', 'Woodworking project'] },
-    { name: 'Together', tasks: ['Date', 'Hang out with girl'] },
-    { name: 'Move', tasks: ['Bike ride', 'Long workout or run'] },
-    { name: 'Home', tasks: ['Deep clean or big chore'] },
-    { name: 'Trips', tasks: ['Plan a road trip', 'Plan a backpacking or climbing trip', 'Plan a hunting or fishing trip'] },
-    { name: 'Faith', tasks: ['Attend a service or small group', 'Bible or scripture study (1 hr)', 'Volunteer or serve someone'] }
-  ]
-};
-
 /* ---------- goal trackers ---------- */
 const FE_TOPICS = ['Mathematics', 'Probability and statistics', 'Ethics and professional practice', 'Engineering economics',
   'Properties of electrical materials', 'Circuit analysis (DC and AC)', 'Linear systems', 'Signal processing', 'Electronics',
@@ -755,7 +688,7 @@ function migrateGoals() {
 /* ---------- state ---------- */
 const fresh = () => ({
   projects: [{ id: 'inbox', name: 'Inbox', items: [] }], current: 'inbox', showDone: false,
-  days: {}, repeats: [], menus: JSON.parse(JSON.stringify(DEFAULT_MENUS)), tab: 'today',
+  days: {}, tab: 'today',
   custom: [], workouts: [], docs: [], docCat: 'all', events: [],
   car: { vehicles: [], cur: null }, pm: [], biz: [], buildSeg: 'pm',
   goals: [feGoal()], books: [], fold: {}, focus: [], routine: [], reviews: {}
@@ -782,7 +715,7 @@ let lastLocalWrite = null;
 let S = load();
 const hadData = !!lastLocalWrite;
 let lastLocalData = JSON.stringify(cloudData(S));
-let open = null, openGoal = null, openDoc = null, viewDay = todayKey(), pickCtx = null, listsMenu = 'morning', listsDraft = null;
+let open = null, openGoal = null, openDoc = null, viewDay = todayKey(), pickCtx = null;
 
 function load() {
   try {
@@ -1217,7 +1150,6 @@ function openPicker(k, time = '') {
   pickCtx = { k, time };
   $('#pick-title').textContent = time ? `${fmtTime(time)}, ${dayName(k)}` : `Anytime, ${dayName(k)}`;
   $('#pick-custom').value = '';
-  $('#pick-rep').hidden = true;
 
   let h = '';
   // every group in the picker can be collapsed; it remembers per group name
@@ -1247,11 +1179,6 @@ function openPicker(k, time = '') {
     if (p === priP) continue;
     const open = byPri(p.items.filter(i => !i.done && !(i.pri > 0)));
     if (open.length) h += group('n:' + p.id, `${esc(p.name)} notes`, open.slice(0, 30).map(i => noteOpts(i)).join(''));
-  }
-  const ideas = menuCats('all').filter(c => c.tasks.length);
-  if (ideas.length) {
-    h += `<h3 class="lists-h">Task ideas</h3>`;
-    for (const cat of ideas) h += group('cat:' + cat.name, esc(cat.name), cat.tasks.map(t => `<button class="opt" data-act="pick-task" data-task="${esc(t)}">${esc(t)}</button>`).join(''), true);
   }
   h += `<div class="pick-foot"><button class="btn ghost" data-act="pick-close">Close</button></div>`;
   $('#pick-body').innerHTML = h;
@@ -1715,42 +1642,22 @@ document.addEventListener('click', async e => {
     case 'pick-custom': pickCustom($('#pick-custom').value.trim()); break;
     case 'ev-new': openEvent(null, viewDay); break;
     case 'ev-edit': { const ev = S.events.find(x => x.id === b.dataset.ev); if (ev) openEvent(ev); break; }
-    case 'pick-surprise': {
-      const all = menuCats('all').flatMap(c => c.tasks), used = blocksOn(pickCtx.k).map(x => x.text);
-      const pool = all.filter(t => !used.includes(t)), pickFrom = pool.length ? pool : all;
-      if (pickFrom.length) applyPick(pickFrom[Math.floor(Math.random() * pickFrom.length)]);
-      break;
-    }
     case 'pick-close': $('#pick').close(); break;
     case 'today-menu': {
       const v = await menu('Daily', [
         { value: 'week', label: 'Week in review', sub: 'Look back at the week and set up the next' },
         { value: 'event', label: 'Add an all-day event', sub: 'Hunting trip, holiday, travel day' },
         ...(S.routine.length ? [{ value: 'routine', label: 'Repeating blocks', sub: plural(S.routine.filter(r => !r.until || r.until >= todayKey()).length, 'block') }] : []),
-        { value: 'lists', label: 'Edit task ideas', sub: 'The ideas at the bottom of the block picker' },
         { value: 'export', label: 'Export backup', sub: 'Everything in Jot' },
         { value: 'import', label: 'Import backup' }
       ]);
       if (v === 'week') openWeek();
       else if (v === 'event') openEvent(null, viewDay);
       else if (v === 'routine') routineMenu();
-      else if (v === 'lists') openLists();
       else if (v === 'export') exportBackup();
       else if (v === 'import') $('#file').click();
       break;
     }
-    case 'lists-seg': stashList(); listsMenu = b.dataset.menu; fillLists(); break;
-    case 'lists-save': {
-      stashList();
-      for (const [m, txt] of Object.entries(listsDraft)) {
-        if (m === 'custom') S.custom = txt.split('\n').map(s => s.trim()).filter(Boolean);
-        else S.menus[m] = parseList(txt);
-      }
-      $('#lists').close(); save(); renderAll(); toast('Task lists saved');
-      break;
-    }
-    case 'lists-reset': $('#lists-text').value = listsMenu === 'custom' ? '' : toText(DEFAULT_MENUS[listsMenu]); break;
-    case 'lists-close': $('#lists').close(); break;
 
     /* notes */
     case 'toggle':
@@ -1981,28 +1888,6 @@ $('#docs').addEventListener('submit', e => {
 $('#docs').addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('.title-in, .sub-in')) { e.preventDefault(); e.target.blur(); }
 });
-
-/* ---------- list editor ---------- */
-const toText = cats => cats.map(c => `# ${c.name}\n` + c.tasks.join('\n')).join('\n\n');
-function parseList(txt) {
-  const out = []; let cur = null;
-  for (const raw of txt.split('\n')) {
-    const line = raw.trim(); if (!line) continue;
-    if (line.startsWith('#')) { cur = { name: line.replace(/^#+\s*/, '') || 'Other', tasks: [] }; out.push(cur); }
-    else { if (!cur) { cur = { name: 'Other', tasks: [] }; out.push(cur); } cur.tasks.push(line); }
-  }
-  return out;
-}
-function openLists() {
-  listsDraft = Object.fromEntries(Object.keys(LIST_TABS).map(m => [m, m === 'custom' ? S.custom.join('\n') : toText(S.menus[m] || [])]));
-  listsMenu = 'morning'; fillLists(); $('#lists').showModal();
-}
-function stashList() { if (listsDraft) listsDraft[listsMenu] = $('#lists-text').value; }
-function fillLists() {
-  $('#lists-seg').innerHTML = Object.entries(LIST_TABS).map(([m, n]) =>
-    `<button data-act="lists-seg" data-menu="${m}" aria-pressed="${m === listsMenu}">${n}</button>`).join('');
-  $('#lists-text').value = listsDraft[listsMenu];
-}
 
 /* ---------- backup ---------- */
 function exportBackup() {
@@ -3046,7 +2931,7 @@ async function sendToBiz(p, it) {
 // Add an entry at the top when you send out an update, with a higher v. Each device shows the entries it hasn't seen once.
 const WHATS_NEW = [
   { v: 2, date: '2026-12-05', title: 'Block out your days', items: [
-    'The Daily 3 is retired. The Daily tab is now a timeline: tap an hour to block it out, or add something for anytime that day.',
+    'The Daily 3 is retired, along with its built-in task suggestions. The Daily tab is now a timeline: tap an hour to block it out, or add something for anytime that day.',
     'Blocks can repeat every day, on weekdays, on weekends or weekly. Your Daily 3 tasks moved over as anytime items, and daily or weekly repeats became repeating blocks.',
     'Day and Events are one view: a week strip on top, with the month calendar and what’s coming up folded away under Calendar.',
     'Week in review: your blocks, what got done, project updates, workouts and a few lines to look back. It’s in the Daily ⋯ menu and shows up on Sundays and Mondays.',
@@ -3068,6 +2953,7 @@ $('#news').addEventListener('close', () => { try { localStorage.setItem(NEWS_KEY
 // Daily 3 tasks become anytime blocks on their day (done state and links kept); repeats that still run every day or every
 // week become repeating blocks. Runs once; S.blocksV marks it done.
 function migrateBlocks() {
+  delete S.menus; // the Daily 3's built-in task suggestions are gone
   if (S.blocksV) return false;
   const t = todayKey();
   for (const d of Object.values(S.days)) {

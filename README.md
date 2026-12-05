@@ -36,14 +36,13 @@ In the artifact: ⋯ → Export backup. In the installed app: ⋯ → Import bac
 ## Tips
 - `#projectname` in a quick note files it under that project (a prefix works: `#rap` → Raptor).
 - **Daily** is a time-blocked day. A week strip at the top switches days (‹ › step a day at a time). Below it: **Today's goal** (one line for the day), **Your day** and **Anytime**.
-- **Your day**: tap an hour to block it out. Pick what goes in it (Focus, Priorities, project and business steps, notes, your typed tasks or task ideas), then set the start and end. Overlapping blocks sit side by side, and today shows a red line for now. Tap a block to change it, move it to another day or delete it. Check it off when it's done.
+- **Your day**: tap an hour to block it out. Pick what goes in it (Focus, Priorities, project and business steps, notes, or tasks you've typed before), then set the start and end. Overlapping blocks sit side by side, and today shows a red line for now. Tap a block to change it, move it to another day or delete it. Check it off when it's done.
 - **Anytime**: things for the day without a set time. Leave the start empty when adding a block, or use **+ Add for anytime**.
 - **Repeating blocks**: set Repeat to every day, weekdays, weekends or weekly. Deleting one asks whether to skip just that day or stop it from there on. Daily ⋯ → Repeating blocks lists them.
 - The calendar button on a note or subtask (**Plan into a day**) blocks out time for it. Checking off the block checks off the note or step; a **Work on …** block for a project or business logs an update with the time spent.
 - **Calendar** (folded under the day): the month view (‹ › change month, tap a day to open it) and a *Coming up* list of all-day events and blocks planned ahead. **Focus**, also folded, holds the bigger things you're working on; tap one to block out time for it.
 - **Week in review** (Daily ⋯, or the prompt that shows on Sundays and Mondays): blocks done and hours blocked per day, where the time went, notes checked off, project and business updates, workouts, goal progress, money and reading, plus three short prompts to look back. **Plan … onward** jumps to the next week.
 - **All-day events** (Daily → Calendar → + Event, or ⋯): hunting trips, holidays, travel. "Pause daily tasks" marks it a day off, with no morning or evening nudges if nothing is planned. "Repeats every year" for holidays.
-- ⋯ → Edit task ideas changes the idea lists at the bottom of the block picker, plus "Your tasks" (the ones you've typed yourself, which show near the top).
 - **Goals**: each goal has a date countdown and any mix of trackers (Edit → + Add a tracker): Checklist (topics/milestones), Count (problems, chapters), Score (practice exams vs. a passing mark), Consistency (days a week, tap the day dots) and Time (hours). The first tracker with progress also shows on the Daily tab.
 - **Standards**: workouts, recipes, grocery lists. Switch a doc to Checklist for things like groceries, then "Uncheck all" to reuse it.
 - Notes → ⋯ → Reorder projects changes the order of the project chips.
