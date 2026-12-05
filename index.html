@@ -97,12 +97,12 @@ ul{list-style:none;margin:0;padding:0}
 .row{display:flex;align-items:flex-start;padding:2px 6px 2px 2px}
 .check{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
 .check::before{content:"";width:21px;height:21px;border-radius:7px;border:2px solid #9AA395;background:#fff;transition:background .15s,border-color .15s}
-.done > .row .check::before,.sub.done .check::before{
+.done > .row .check::before,.sub.done .check::before,.fitem.done .check::before,.tl-block.done .check::before{
   background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat;
   border-color:var(--green)}
 .check.sm{width:36px;height:36px}
 .check.sm::before{width:17px;height:17px;border-radius:5px}
-.sub.done .check.sm::before{background-size:12px}
+.sub.done .check.sm::before,.tl-block.done .check.sm::before{background-size:12px}
 .open-btn{flex:1;min-width:0;border:0;background:none;text-align:left;padding:11px 4px 11px 2px}
 .t{display:block;font-size:1rem;line-height:1.38;overflow-wrap:anywhere}
 .done .t{color:var(--muted);text-decoration:line-through}
@@ -375,6 +375,55 @@ summary.day-h{padding:4px 0}
 .nt-steps code{font-size:.85em;background:#E9EBE8;border-radius:4px;padding:1px 4px}
 .nt-copybox{margin-top:12px;min-height:120px;font-family:ui-monospace,monospace;font-size:.75rem}
 #v-notify .btn-row{margin-top:10px}
+/* week strip and time blocks */
+.wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
+.wk-day{border:1px solid transparent;background:none;border-radius:12px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+.wk-day small{font-size:.68rem;color:var(--muted);font-weight:650}
+.wk-day b{font-size:1rem;font-variant-numeric:tabular-nums}
+.wk-day i{width:5px;height:5px;border-radius:50%}
+.wk-day i.dot{background:var(--green)}
+.wk-day.ev{background:var(--event-soft);border-color:var(--event-line)}
+.wk-day.today b{color:var(--green-ink)}
+.wk-day.sel{background:var(--green);border-color:var(--green)}
+.wk-day.sel small,.wk-day.sel b{color:#fff}
+.wk-day.sel i.dot{background:#fff}
+.tl-hint{margin:-2px 4px 6px}
+.tl{position:relative;--tl-gut:54px}
+.tl-hour{position:absolute;left:0;right:0;height:56px;border:0;border-top:1px solid var(--line);background:none;padding:0;text-align:left;display:block;color:inherit}
+.tl-hour span{display:block;width:var(--tl-gut);padding:3px 6px 0 2px;font-size:.72rem;color:var(--muted);font-weight:650;font-variant-numeric:tabular-nums}
+.tl-hour:active{background:var(--green-soft)}
+.tl-block{position:absolute;display:flex;align-items:flex-start;gap:2px;background:var(--green-soft);border:1px solid #B5D3BC;border-left:4px solid var(--green);border-radius:10px;padding:0 6px 0 0;overflow:hidden;z-index:1;box-sizing:border-box}
+.tl-block.done{background:var(--surface);border-color:var(--line);border-left-color:#A9B3A5}
+.tl-block.done .tl-t b{color:var(--muted);text-decoration:line-through}
+.tl-block .check.sm{width:32px;height:32px;margin-top:-3px}
+.tl-block.short .check.sm{margin-top:-4px}
+.tl-t{flex:1;min-width:0;border:0;background:none;padding:5px 0 0;text-align:left;align-self:stretch;color:var(--ink)}
+.tl-t b{display:block;font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-t small{display:block;font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-block.short .tl-t{display:flex;gap:6px;align-items:baseline;padding-top:3px}
+.tl-block.short .tl-t b{flex:0 1 auto}
+.tl-now{position:absolute;left:calc(var(--tl-gut) - 4px);right:0;height:2px;background:var(--danger);z-index:2;pointer-events:none}
+.tl-now::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--danger)}
+.any{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fo-add{margin-top:10px}
+.cal .goal-top h2{margin:0}
+/* week in review */
+.wk-nav{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-weight:600;font-size:.95rem}
+.wk-nav .icon-btn:disabled{opacity:.3}
+.wr-day{grid-template-columns:4.5em 1fr 6.5em;width:100%;border:0;background:none;padding:2px 0;text-align:left;color:inherit;font:inherit;font-size:.88rem}
+.wr-day span:last-child{text-align:right;color:var(--muted)}
+.lr-line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:.92rem}
+.lr-line b{flex:none;font-variant-numeric:tabular-nums}
+.wr-list{margin:4px 0 0;padding-left:20px;font-size:.92rem;line-height:1.5}
+.wr-list small{color:var(--muted)}
+#week .lbl{margin-top:12px}
+#week .lbl .field{margin-top:4px;min-height:70px}
+.wr-plan{width:100%;margin-top:12px}
+/* what's new */
+#news-body h3{margin:14px 0 0;font-size:1rem}
+#news-body small{color:var(--muted);font-size:.8rem}
+#news-body ul{margin:6px 0 0;padding-left:20px;line-height:1.45;font-size:.93rem}
+#news-body li{margin-top:5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -390,9 +439,17 @@ summary.day-h{padding:4px 0}
       <button class="icon-btn" data-act="today-menu" aria-label="Options">⋯</button>
     </div>
     <div class="sub-head"><span id="day-date"></span><span class="streak" id="streak"></span></div>
-    <div class="seg" id="daily-seg" role="group" aria-label="View"></div>
   </div></header>
   <main><div class="wrap" id="today"></div></main>
+</section>
+
+<!-- Week in review -->
+<section id="v-week" hidden>
+  <header><div class="wrap">
+    <div class="top"><button class="icon-btn" data-tab="today" aria-label="Back to Daily">‹</button><h1>Week in review</h1></div>
+    <div class="wk-nav"><button class="icon-btn" data-act="wr-prev" aria-label="Earlier week">‹</button><span id="week-range"></span><button class="icon-btn" id="week-next" data-act="wr-next" aria-label="Later week">›</button></div>
+  </div></header>
+  <main><div class="wrap" id="week"></div></main>
 </section>
 
 <!-- Notes -->
@@ -594,6 +651,12 @@ summary.day-h{padding:4px 0}
   </div>
 </form></dialog>
 
+<dialog id="news"><form method="dialog">
+  <h2>What’s new in Jot</h2>
+  <div id="news-body"></div>
+  <div class="btns"><button class="btn">Got it</button></div>
+</form></dialog>
+
 <dialog id="order">
   <h2>Reorder projects</h2>
   <ul class="order-list" id="order-list"></ul>
@@ -618,35 +681,7 @@ const diffDays = (a, b) => Math.round((Date.UTC(...b.split('-').map((v, i) => i 
 const todayKey = () => dkey(new Date());
 const isWeekend = k => [0, 6].includes(parse(k).getDay());
 
-/* ---------- daily slots ---------- */
-const WEEKDAY = [
-  { key: 'am', when: 'Morning', menu: 'morning' },
-  { key: 'pmBig', when: 'Evening, big one', menu: 'eveBig' },
-  { key: 'pmSmall', when: 'Evening, small one', menu: 'eveSmall' }
-];
-const WEEKEND = [
-  { key: 'am', when: 'Morning', menu: 'morning' },
-  { key: 'wkBig', when: 'Daytime, big one', menu: 'eveBig' },
-  { key: 'pmBig', when: 'Evening, big two', menu: 'eveBig' },
-  { key: 'pmSmall', when: 'Evening, small one', menu: 'eveSmall' }
-];
-// a day can hide default slots (_hide) and add extra ones (_extra)
-function slotsFor(k) {
-  const d = S.days[k] || {}, hide = d._hide || [];
-  const base = (isWeekend(k) ? WEEKEND : WEEKDAY).filter(s => !hide.includes(s.key));
-  return base.concat((d._extra || []).map(key => ({ key, when: 'Extra task', menu: 'all', extra: true })));
-}
-function addExtra(k) {
-  const key = 'x' + uid();
-  ((S.days[k] ??= {})._extra ??= []).push(key);
-  return key;
-}
-function removeSlot(k, slotKey) {
-  const d = S.days[k] ??= {};
-  if (d._extra?.includes(slotKey)) d._extra = d._extra.filter(x => x !== slotKey);
-  else (d._hide ??= []).push(slotKey);
-  delete d[slotKey];
-}
+/* ---------- task ideas ---------- */
 const MENU_NAMES = { morning: 'Morning', eveSmall: 'Evening small', eveBig: 'Big tasks' };
 const LIST_TABS = { ...MENU_NAMES, custom: 'Your tasks' };
 // extra slots pick from every list, merged by category name
@@ -723,7 +758,7 @@ const fresh = () => ({
   days: {}, repeats: [], menus: JSON.parse(JSON.stringify(DEFAULT_MENUS)), tab: 'today',
   custom: [], workouts: [], docs: [], docCat: 'all', events: [],
   car: { vehicles: [], cur: null }, pm: [], biz: [], buildSeg: 'pm',
-  goals: [feGoal()], books: [], fold: {}, focus: []
+  goals: [feGoal()], books: [], fold: {}, focus: [], routine: [], reviews: {}
 });
 let localVersion = { revision: null, owner: null, base: null, synced: null, attempt: null };
 let cloud = null;
@@ -745,6 +780,7 @@ function newRevision() {
 }
 let lastLocalWrite = null;
 let S = load();
+const hadData = !!lastLocalWrite;
 let lastLocalData = JSON.stringify(cloudData(S));
 let open = null, openGoal = null, openDoc = null, viewDay = todayKey(), pickCtx = null, listsMenu = 'morning', listsDraft = null;
 
@@ -844,17 +880,6 @@ function menu(title, options) {
   return new Promise(res => d.addEventListener('close', () => res(d.returnValue || null), { once: true }));
 }
 
-/* ---------- daily logic ---------- */
-function repeatFor(k, slotKey) {
-  return S.repeats.find(r => r.slot === slotKey && k >= r.start && (!r.end || k <= r.end) && diffDays(r.start, k) % r.every === 0);
-}
-function getSlot(k, slotKey) {
-  const e = S.days[k]?.[slotKey];
-  if (e) return e;
-  const r = repeatFor(k, slotKey);
-  return r ? { task: r.task, done: false, repeat: r.id } : { task: '', done: false };
-}
-function setSlot(k, slotKey, entry) { (S.days[k] ??= {})[slotKey] = entry; }
 /* ---------- all-day events ---------- */
 const shiftYears = (k, n) => `${+k.slice(0, 4) + n}${k.slice(4)}`;
 // the occurrence of ev that covers day k, if any (yearly events shift by whole years)
@@ -879,42 +904,9 @@ const eventsOn = k => S.events.map(ev => ({ ev, occ: occurrenceOn(ev, k) })).fil
 const fmtDay = k => parse(k).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 const fmtRange = o => o.start === o.end ? parse(o.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : `${fmtDay(o.start)} – ${fmtDay(o.end)}`;
 
-function dayStats(k) {
-  const slots = slotsFor(k);
-  const done = slots.filter(s => { const e = getSlot(k, s.key); return e.task && e.done; }).length;
-  // a paused event day with nothing planned is a day off: it neither counts nor breaks the streak
-  const off = eventsOn(k).some(x => x.ev.pause) && !slots.some(s => getSlot(k, s.key).task);
-  return { done, total: slots.length, off };
-}
-function streak() {
-  let n = 0, k = todayKey();
-  const s0 = dayStats(k);
-  if (!s0.off && s0.done === s0.total) n++;
-  for (let i = 0; i < 3650; i++) {
-    k = addDays(k, -1);
-    const s = dayStats(k);
-    if (s.off) continue;
-    if (s.done !== s.total) break;
-    n++;
-  }
-  return n;
-}
-function assign(k, slotKey, task, noteId, every, subId) {
-  const entry = { task, done: false };
-  if (noteId) entry.noteId = noteId;
-  if (subId) entry.subId = subId;
-  if (every > 0) {
-    S.repeats.forEach(r => { if (r.slot === slotKey && !r.end) r.end = addDays(k, -1); });
-    S.repeats.push({ id: uid(), slot: slotKey, task, every, start: k });
-    if (S.days[k]) delete S.days[k][slotKey];
-    // wipe explicit future entries so the repeat shows through
-    Object.keys(S.days).forEach(d => { if (d > k && S.days[d][slotKey] && !S.days[d][slotKey].done) delete S.days[d][slotKey]; });
-  } else setSlot(k, slotKey, entry);
-}
+// the days a note (or project) has blocks planned on
 function linkedDays(noteId) {
-  const out = [];
-  for (const [k, d] of Object.entries(S.days)) for (const e of Object.values(d)) if (e?.noteId === noteId) { out.push(k); break; }
-  return out.sort();
+  return Object.keys(S.days).filter(k => dayItems(k).some(e => e.noteId === noteId)).sort();
 }
 
 /* ---------- render: today ---------- */
@@ -925,77 +917,111 @@ function dayLabel(k) {
   if (d === -1) return 'Yesterday';
   return parse(k).toLocaleDateString(undefined, { weekday: 'long' });
 }
-/* ---------- day planner ---------- */
-// A day's flow is one ordered list: the Daily 3 slots (they drive the streak) plus extra items you add.
-// Items can have a time (scheduled things); a timed item is placed among the others by time, and you can reorder by hand.
-// Day data: S.days[k]._goal (today's goal), _items [{ id, text, time, done }], _order [keys]. Slot keys are 'am', 'pmBig', …; item keys are 'i:<id>'.
-let dailySeg = 'day', calMonth = null, flowReorder = false;
-// rough time of day for each slot, so timed items fall in a sensible place around them
-const SLOT_TIME = { am: '06:00', wkBig: '12:00', pmBig: '18:00', pmSmall: '20:00' };
+const dayName = k => ['Today', 'Tomorrow', 'Yesterday'].includes(dayLabel(k)) ? dayLabel(k).toLowerCase() : parse(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+/* ---------- time blocks ---------- */
+// The Daily tab is a time-blocked day. A day keeps its blocks in S.days[k]._items: { id, text, time, end, done, noteId, subId, focus, logId }.
+// A block with a start time sits on the timeline; one without goes under Anytime. Repeating blocks live in S.routine
+// ({ id, text, time, end, dow: [weekday numbers, 0 = Sunday], from, until }) and show on every matching day; a day records
+// which of them you checked off in _rdone { ruleId: true } and which you skipped in _rskip [ruleId].
+let calMonth = null;
+const HOUR_PX = 56;
+const REPEAT_OPTS = [['none', 'Doesn’t repeat'], ['daily', 'Every day'], ['weekdays', 'Weekdays'], ['weekends', 'Weekends'], ['weekly', 'Every week on this day']];
+const DOW_SETS = { daily: [0, 1, 2, 3, 4, 5, 6], weekdays: [1, 2, 3, 4, 5], weekends: [0, 6] };
 const dayItems = k => S.days[k]?._items || [];
-function keyTime(k, key) {
-  if (key.startsWith('i:')) return dayItems(k).find(i => 'i:' + i.id === key)?.time || '';
-  return SLOT_TIME[key] || '';
+const ruleOn = (r, k) => k >= r.from && (!r.until || k <= r.until) && r.dow.includes(parse(k).getDay()) && !(S.days[k]?._rskip || []).includes(r.id);
+function blocksOn(k) {
+  const d = S.days[k] || {};
+  const rs = S.routine.filter(r => ruleOn(r, k)).map(r => ({ id: 'r' + r.id, rule: r.id, text: r.text, time: r.time || '', end: r.end || '', done: !!d._rdone?.[r.id] }));
+  return [...rs, ...dayItems(k)];
 }
-function placeByTime(k, keys, key) {
-  const t = keyTime(k, key);
-  if (!t) return keys.push(key);
-  let j = keys.findIndex(x => keyTime(k, x) > t);
-  if (j < 0) { const last = keys.map(x => keyTime(k, x)).findLastIndex(x => x && x <= t); j = last < 0 ? keys.length : last + 1; }
-  keys.splice(j, 0, key);
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fromMin = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+const blockLen = b => b.time && b.end && b.end > b.time ? toMin(b.end) - toMin(b.time) : 0;
+function dayTotals(k) {
+  const bs = blocksOn(k), done = bs.filter(b => b.done);
+  return { n: bs.length, done: done.length, mins: bs.reduce((a, b) => a + blockLen(b), 0), doneMins: done.reduce((a, b) => a + blockLen(b), 0) };
 }
-function flowKeys(k) {
-  const all = [...slotsFor(k).map(s => s.key), ...dayItems(k).map(i => 'i:' + i.id)];
-  const keys = (S.days[k]?._order || []).filter(x => all.includes(x));
-  for (const x of all) if (!keys.includes(x)) placeByTime(k, keys, x);
-  return keys;
+function repeatOf(r) {
+  if (!r) return 'none';
+  const s = [...r.dow].sort().join();
+  return Object.entries(DOW_SETS).find(([, v]) => v.join() === s)?.[0] || 'weekly';
 }
-// writing the order down freezes it, so later additions slot in around what you arranged
-const saveOrder = (k, keys) => { (S.days[k] ??= {})._order = keys; };
 function fmtTime(t) {
   if (!t) return '';
   const [h, m] = t.split(':').map(Number);
   return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
+const fmtHour = h => new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: 'numeric' });
 const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const blockWhen = b => b.time ? fmtTime(b.time) + (b.end && b.end > b.time ? ` – ${fmtTime(b.end)}` : '') : '';
 
-function slotRow(k, s, rail) {
-  const e = getSlot(k, s.key);
-  const rep = e.repeat ? S.repeats.find(r => r.id === e.repeat) : repeatFor(k, s.key);
-  let note = '';
-  if (e.noteId) { const { p, it } = findItem(e.noteId); note = !p ? 'From notes' : e.subId ? `Step of “${it.text}” in ${p.name}` : p.virtual ? `Worktime on ${it.text}` : `From ${p.name}`; }
-  else if (e.repeat && rep) note = rep.every === 1 ? 'Repeats every day' : rep.every % 7 === 0 ? `Repeats every ${rep.every === 7 ? 'week' : rep.every / 7 + ' weeks'}` : `Repeats every ${rep.every} days`;
-  return `<li class="flow-li" data-key="${s.key}">${rail}<section class="slot${e.task && e.done ? ' is-done' : ''}">
-      <div class="slot-main">
-        <span class="slot-when"><b class="d3">Daily 3</b> · ${s.when}</span>
-        <button class="slot-task${e.task ? '' : ' empty-task'}" data-act="pick" data-slot="${s.key}">${e.task ? esc(e.task) : 'Pick a task'}</button>
-        ${note ? `<span class="slot-note">${esc(note)}</span>` : ''}
-      </div>
-      <button class="breaker" role="switch" aria-checked="${!!(e.task && e.done)}" data-act="flip" data-slot="${s.key}" aria-label="${s.when} task complete"${e.task ? '' : ' disabled'}>
-        <span class="bk-lbl bk-on">Complete</span><span class="bk-slot"><span class="bk-handle"></span></span><span class="bk-lbl bk-off">Not</span>
-      </button>
-    </section></li>`;
+// the week you're looking at, Monday to Sunday; tap a day to open it
+function weekStrip(k) {
+  const ws = weekStart(k), t = todayKey();
+  let h = `<div class="wk-strip" role="group" aria-label="Week">`;
+  for (let i = 0; i < 7; i++) {
+    const c = addDays(ws, i), evs = eventsOn(c), n = dayItems(c).length; // repeating blocks would dot every day
+    const lbl = [evs.map(x => x.ev.title).join(', '), n ? plural(n, 'block') : ''].filter(Boolean).join(', ');
+    h += `<button class="wk-day${c === k ? ' sel' : ''}${c === t ? ' today' : ''}${evs.length ? ' ev' : ''}" data-act="cal-day" data-day="${c}" aria-pressed="${c === k}" aria-label="${parse(c).toDateString()}${lbl ? ': ' + esc(lbl) : ''}">
+      <small>${'MTWTFSS'[i]}</small><b>${parse(c).getDate()}</b><i${n ? ' class="dot"' : ''}></i></button>`;
+  }
+  return h + `</div>`;
 }
-function itemRow(it, rail) {
-  return `<li class="flow-li" data-key="i:${it.id}">${rail}<div class="fitem${it.done ? ' done' : ''}">
-      <button class="check" data-act="fl-check" data-id="${it.id}" aria-label="${it.done ? 'Mark not done' : 'Mark done'}"></button>
-      <button class="fitem-t" data-act="fl-edit" data-id="${it.id}">${esc(it.text)}${it.focus ? '<small>Focus</small>' : ''}</button>
-    </div></li>`;
+// timed blocks laid out on an hour grid; overlapping blocks sit side by side
+function timelineHTML(k, timed) {
+  let a = 6, z = 22;
+  const items = timed.map(b => ({ b, s: toMin(b.time), e: toMin(b.time) + Math.max(blockLen(b), 30) })).sort((x, y) => x.s - y.s || y.e - x.e);
+  for (const it of items) { a = Math.min(a, Math.floor(it.s / 60)); z = Math.max(z, Math.ceil(it.e / 60)); }
+  z = Math.min(z, 24);
+  let cluster = [], end = -1;
+  const flush = () => { const n = Math.max(...cluster.map(c => c.lane)) + 1; cluster.forEach(c => c.n = n); cluster = []; end = -1; };
+  for (const it of items) {
+    if (cluster.length && it.s >= end) flush();
+    const used = cluster.filter(c => c.e > it.s).map(c => c.lane);
+    let lane = 0; while (used.includes(lane)) lane++;
+    it.lane = lane; cluster.push(it); end = Math.max(end, it.e);
+  }
+  if (cluster.length) flush();
+  const y = m => (m - a * 60) / 60 * HOUR_PX;
+  let h = `<div class="tl" style="height:${(z - a) * HOUR_PX}px">`;
+  for (let hr = a; hr < z; hr++)
+    h += `<button class="tl-hour" data-act="tl-add" data-time="${pad(hr)}:00" style="top:${y(hr * 60)}px" aria-label="Block out ${fmtHour(hr)}"><span>${fmtHour(hr)}</span></button>`;
+  if (k === todayKey()) { const m = toMin(nowTime()); if (m >= a * 60 && m <= z * 60) h += `<div class="tl-now" style="top:${y(m)}px" aria-hidden="true"></div>`; }
+  for (const { b, s, e, lane, n } of items) {
+    const ht = Math.max(26, y(e) - y(s) - 3);
+    h += `<div class="tl-block${b.done ? ' done' : ''}${ht < 44 ? ' short' : ''}" style="top:${y(s) + 1}px;height:${ht}px;left:calc(var(--tl-gut) + (100% - var(--tl-gut)) * ${lane} / ${n});width:calc((100% - var(--tl-gut)) / ${n} - 4px)">
+      <button class="check sm" data-act="fl-check" data-id="${b.id}" aria-label="${b.done ? 'Mark not done' : 'Mark done'}: ${esc(b.text)}"></button>
+      <button class="tl-t" data-act="fl-edit" data-id="${b.id}"><b>${esc(b.text)}</b><small>${blockWhen(b)}${b.rule ? ' · repeats' : ''}</small></button></div>`;
+  }
+  return h + `</div>`;
+}
+function anyRow(b) {
+  const tag = b.rule ? 'Repeats' : b.focus ? 'Focus' : '';
+  return `<li class="fitem${b.done ? ' done' : ''}">
+      <button class="check" data-act="fl-check" data-id="${b.id}" aria-label="${b.done ? 'Mark not done' : 'Mark done'}"></button>
+      <button class="fitem-t" data-act="fl-edit" data-id="${b.id}">${esc(b.text)}${tag ? `<small>${tag}</small>` : ''}</button></li>`;
+}
+// the week whose review is waiting: Sunday shows this week, Monday last week, once it had anything blocked out
+function reviewDue() {
+  const t = todayKey(), dow = parse(t).getDay();
+  if (dow !== 0 && dow !== 1) return null;
+  const ws = weekStart(dow === 0 ? t : addDays(t, -1));
+  if (S.reviews[ws]?.seen) return null;
+  for (let i = 0; i < 7; i++) if (blocksOn(addDays(ws, i)).length) return ws;
+  return null;
 }
 function dayView(k) {
-  let h = '';
   const t0 = todayKey(), y = addDays(t0, -1);
+  let h = weekStrip(k);
   if (k === t0) {
-    const ys = dayStats(y), planned = slotsFor(y).some(s => getSlot(y, s.key).task);
-    if (planned && ys.done < ys.total && !S.days[y]?._reviewed)
-      h += `<div class="catchup"><span>Yesterday: ${ys.done} of ${ys.total} marked</span><button data-act="goto" data-day="${y}">Mark yesterday</button></div>`;
-  } else {
-    h += `<div class="catchup"><span>You're ${k < t0 ? 'looking back at' : 'planning'} ${['yesterday', 'tomorrow'].includes(dayLabel(k).toLowerCase()) ? dayLabel(k).toLowerCase() : parse(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span><button data-act="goto" data-day="${t0}">Back to today</button></div>`;
-  }
-  const evs = eventsOn(k), ds = dayStats(k);
-  for (const { ev, occ } of evs) {
+    const yt = dayTotals(y), ws = reviewDue();
+    if (ws) h += `<div class="catchup"><span>Your week in review is ready</span><button data-act="wr-open" data-ws="${ws}">Look back</button></div>`;
+    else if (yt.n && yt.done < yt.n && !S.days[y]?._reviewed)
+      h += `<div class="catchup"><span>Yesterday: ${yt.done} of ${yt.n} done</span><button data-act="goto" data-day="${y}">Check off</button></div>`;
+  } else h += `<div class="catchup"><span>You're ${k < t0 ? 'looking back at' : 'planning'} ${dayName(k)}</span><button data-act="goto" data-day="${t0}">Back to today</button></div>`;
+  for (const { ev, occ } of eventsOn(k)) {
     const len = diffDays(occ.start, occ.end) + 1;
-    const info = [len > 1 ? `Day ${diffDays(occ.start, k) + 1} of ${len}` : 'All day', ev.pause ? 'Tasks paused' : ''].filter(Boolean).join(' · ');
+    const info = [len > 1 ? `Day ${diffDays(occ.start, k) + 1} of ${len}` : 'All day', ev.pause ? 'Day off' : ''].filter(Boolean).join(' · ');
     h += `<button class="event-banner" data-act="ev-edit" data-ev="${ev.id}"><b>${esc(ev.title)}</b><span>${info}</span></button>`;
   }
 
@@ -1003,142 +1029,171 @@ function dayView(k) {
   h += `<label class="goal-day"><span>${k === t0 ? 'Today’s goal' : 'Goal for the day'}</span>
     <input class="field" data-day-goal value="${esc(S.days[k]?._goal || '')}" placeholder="What would make ${k === t0 ? 'today' : 'this day'} a win?" enterkeyhint="done"></label>`;
 
-  // the flow of the day
-  const hideSlots = ds.off && !S.days[k]?._show;
-  const slots = slotsFor(k), keys = flowKeys(k), items = dayItems(k);
-  const itemDone = items.filter(i => i.done).length;
-  h += `<div class="flow-head"><h2>Flow of the day</h2>${keys.length > 1 ? `<button class="soft-btn" data-act="fl-reorder" aria-pressed="${flowReorder}">${flowReorder ? 'Done' : 'Reorder'}</button>` : ''}</div>`;
-  if (hideSlots) h += `<button class="add-slot" data-act="ev-show">Plan Daily 3 tasks anyway</button>`;
-  h += `<ol class="flow${flowReorder ? ' reordering' : ''}">`;
-  const now = k === t0 ? nowTime() : null;
-  let nowShown = !now || !keys.some(x => x.startsWith('i:') && keyTime(k, x));
-  keys.forEach((key, i) => {
-    const s = slots.find(x => x.key === key), it = !s && items.find(x => 'i:' + x.id === key);
-    if (s && hideSlots) return;
-    const time = it ? it.time : '';
-    // a line for "now" in today's flow, just before the first scheduled item still ahead
-    if (!nowShown && time && time > now) { h += `<li class="now-line"><span>Now · ${fmtTime(now)}</span></li>`; nowShown = true; }
-    const arrows = flowReorder ? `<span class="fl-move"><button class="x" data-act="fl-move" data-key="${key}" data-d="-1" aria-label="Move up"${i ? '' : ' disabled'}>↑</button><button class="x" data-act="fl-move" data-key="${key}" data-d="1" aria-label="Move down"${i < keys.length - 1 ? '' : ' disabled'}>↓</button></span>` : '';
-    const rail = `<span class="rail">${time ? `<b>${fmtTime(time)}</b>` : ''}</span>${arrows}`;
-    h += s ? slotRow(k, s, rail) : itemRow(it, rail);
-  });
-  if (!nowShown) h += `<li class="now-line"><span>Now · ${fmtTime(now)}</span></li>`;
-  h += `</ol>`;
-  h += `<div class="flow-add"><button class="add-slot" data-act="fl-add">+ Add to the day</button>${hideSlots ? '' : `<button class="add-slot" data-act="slot-add">+ Daily 3 slot</button>`}</div>`;
-  h += `<p class="progress-line">${ds.off ? 'Day off. Your streak is safe.' : ds.done === ds.total ? 'Daily 3 all done. Nice work.' : `Daily 3: ${ds.done} of ${ds.total} done`}${items.length ? ` · Other: ${itemDone} of ${items.length}` : ''}</p>`;
+  // the blocked-out day
+  const bs = blocksOn(k), timed = bs.filter(b => b.time), loose = bs.filter(b => !b.time);
+  h += `<div class="flow-head"><h2>Your day</h2><button class="soft-btn" data-act="fl-add">+ Block</button></div>`;
+  if (!timed.length) h += `<p class="muted-p small tl-hint">Tap an hour to block it out.</p>`;
+  h += timelineHTML(k, timed);
+  if (loose.length) h += `<div class="flow-head"><h2>Anytime</h2></div><ul class="any">${loose.map(anyRow).join('')}</ul>`;
+  h += `<div class="flow-add"><button class="add-slot" data-act="fl-add" data-any="1">+ Add for anytime</button></div>`;
 
+  // calendar and what's coming up, tucked away until you want them
+  const up = upcoming(t0);
+  h += fold('d:cal', `<span class="grow">Calendar</span>${up.length ? `<small>${plural(up.length, 'thing')} coming up</small>` : ''}`, calendarHTML(k, up), { cls: 'big-fold', def: true });
   // ongoing focus: carries over every day until you change it
-  h += `<div class="grid-wrap focus"><div class="goal-top"><h2>Focus</h2><button class="soft-btn" data-act="fo-add">+ Focus</button></div>`;
-  h += S.focus.length ? `<div class="opts">${S.focus.map(f => `<button class="opt" data-act="fo-open" data-id="${f.id}">${esc(f.text)}</button>`).join('')}</div><p class="muted-p small">Tap one to add it to the day.</p>`
-    : `<p class="muted-p">The bigger things you’re working on right now, like a study plan, fitness or a build. They stay here every day.</p>`;
-  h += `</div>`;
+  h += fold('d:focus', `<span class="grow">Focus</span>${S.focus.length ? `<small>${S.focus.length}</small>` : ''}`, `<div class="grid-wrap focus">`
+    + (S.focus.length ? `<div class="opts">${S.focus.map(f => `<button class="opt" data-act="fo-open" data-id="${f.id}">${esc(f.text)}</button>`).join('')}</div><p class="muted-p small">Tap one to block out time for it.</p>`
+      : `<p class="muted-p">The bigger things you’re working on right now, like a study plan, fitness or a build. They stay here every day.</p>`)
+    + `<button class="soft-btn fo-add" data-act="fo-add">+ Focus</button></div>`, { cls: 'big-fold', def: true });
 
   const due = carAlerts();
   if (due.length) h += `<button class="goal-strip" data-tab="car"><span class="gs-top"><b>${esc(due[0].v.name)}</b><span>${due.length} due</span></span>
     <span class="gs-sub ${due[0].d.state === 'over' ? 'due-over' : 'due-soon'}">${esc(due[0].it.name)} · ${esc(dueText(due[0].d).toLowerCase())}</span></button>`;
-  for (const g of S.goals) {
-    const t = g.trackers.find(x => trackStats(x).pct !== null), st = t && trackStats(t);
-    if (!g.date && !t) continue;
-    const days = g.date ? diffDays(todayKey(), g.date) : null;
-    const left = days > 0 ? `${days} day${days === 1 ? '' : 's'} left` : days === 0 ? 'Today' : '';
-    h += `<button class="goal-strip" data-tab="goals"><span class="gs-top"><b>${esc(g.name)}</b><span>${left}</span></span>
-      ${t ? `<span class="gs-sub">${esc(t.name)} · ${esc(st.summary)}</span><span class="bar thin"><i style="width:${st.pct}%"></i></span>` : ''}</button>`;
-  }
   return h;
 }
 
-// scheduled items (with a time) on or after a day, for the upcoming list
-function scheduledFrom(from, days) {
-  const out = [];
-  for (const [k, d] of Object.entries(S.days)) {
-    if (k < from || diffDays(from, k) > days) continue;
-    for (const it of d._items || []) if (it.time && !it.done) out.push({ k, it });
-  }
-  return out.sort((a, b) => (a.k + a.it.time).localeCompare(b.k + b.it.time));
-}
-function eventsView() {
-  const t = todayKey(), m = calMonth || t.slice(0, 7);
-  const first = parse(m + '-01'), lead = (first.getDay() + 6) % 7; // weeks start Monday
-  const daysIn = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  let h = `<div class="grid-wrap cal"><div class="cal-dow">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span>${d}</span>`).join('')}</div><div class="grid">`;
-  for (let i = 0; i < lead; i++) h += `<span></span>`;
-  for (let d = 1; d <= daysIn; d++) {
-    const c = `${m}-${pad(d)}`, s = dayStats(c), f = s.done / s.total, evs = eventsOn(c), sched = dayItems(c).some(i => i.time);
-    const past = c <= t;
-    const bg = s.off || evs.length ? 'var(--event-soft)' : past && f > 0 ? `color-mix(in srgb, var(--green) ${Math.round(20 + f * 70)}%, #E4E7E2)` : past ? '#E4E7E2' : 'var(--surface)';
-    const lbl = [evs.map(x => x.ev.title).join(', '), past ? `${s.done} of ${s.total} Daily 3` : '', sched ? 'has scheduled items' : ''].filter(Boolean).join(', ');
-    h += `<button class="cell day${c === t ? ' today' : ''}${evs.length ? ' ev' : ''}${f >= .67 && past && !evs.length ? ' light' : ''}" style="background:${bg}" data-act="cal-day" data-day="${c}" aria-label="${parse(c).toDateString()}${lbl ? ': ' + esc(lbl) : ''}">
-      <span class="cn">${d}</span>${sched ? '<i class="dot"></i>' : ''}</button>`;
-  }
-  h += `</div><div class="grid-key"><span><i class="key-sw g"></i>Daily 3 done</span><span><i class="key-sw"></i>Event</span><span><i class="dot"></i> Scheduled</span></div></div>`;
-
-  const up = S.events.map(ev => ({ ev, occ: nextOccurrence(ev, t) })).filter(x => x.occ && diffDays(t, x.occ.start) <= 120)
-    .map(x => ({ k: x.occ.start < t ? t : x.occ.start, html: (() => {
+// all-day events and timed blocks coming up, for the Calendar list
+function upcoming(t) {
+  const out = S.events.map(ev => ({ ev, occ: nextOccurrence(ev, t) })).filter(x => x.occ && diffDays(t, x.occ.start) <= 120)
+    .map(x => {
       const n = diffDays(t, x.occ.start);
       const when = n <= 0 ? `Now, until ${fmtDay(x.occ.end)}` : `${fmtRange(x.occ)} · ${n === 1 ? 'tomorrow' : `in ${n} days`}`;
-      return `<button class="ev-row" data-act="ev-edit" data-ev="${x.ev.id}"><span>${esc(x.ev.title)}<small>All day</small></span><span class="ev-when">${when}</span></button>`;
-    })() }))
-    .concat(scheduledFrom(t, 60).map(({ k, it }) => ({ k, html: `<button class="ev-row" data-act="cal-day" data-day="${k}"><span>${esc(it.text)}<small>${fmtTime(it.time)}</small></span><span class="ev-when">${k === t ? 'Today' : k === addDays(t, 1) ? 'Tomorrow' : fmtRange({ start: k, end: k })}</span></button>` })))
-    .sort((a, b) => a.k.localeCompare(b.k)).slice(0, 15);
+      return { k: x.occ.start < t ? t : x.occ.start, html: `<button class="ev-row" data-act="ev-edit" data-ev="${x.ev.id}"><span>${esc(x.ev.title)}<small>All day</small></span><span class="ev-when">${when}</span></button>` };
+    });
+  // one-off timed blocks in the next two weeks (repeating ones would crowd the list)
+  for (let i = 1; i <= 14; i++) {
+    const k = addDays(t, i);
+    for (const it of dayItems(k)) if (it.time && !it.done)
+      out.push({ k: k + it.time, html: `<button class="ev-row" data-act="cal-day" data-day="${k}"><span>${esc(it.text)}<small>${fmtTime(it.time)}</small></span><span class="ev-when">${i === 1 ? 'Tomorrow' : fmtRange({ start: k, end: k })}</span></button>` });
+  }
+  return out.sort((a, b) => a.k.localeCompare(b.k)).slice(0, 8);
+}
+function calendarHTML(k, up) {
+  const t = todayKey(), m = calMonth || k.slice(0, 7);
+  const first = parse(m + '-01'), lead = (first.getDay() + 6) % 7; // weeks start Monday
+  const daysIn = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  let h = `<div class="grid-wrap cal"><div class="goal-top"><button class="x" data-act="cal-month" data-d="-1" aria-label="Previous month">‹</button>
+    <h2>${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2><button class="x" data-act="cal-month" data-d="1" aria-label="Next month">›</button></div>
+    <div class="cal-dow">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span>${d}</span>`).join('')}</div><div class="grid">`;
+  for (let i = 0; i < lead; i++) h += `<span></span>`;
+  for (let d = 1; d <= daysIn; d++) {
+    const c = `${m}-${pad(d)}`, evs = eventsOn(c), st = dayTotals(c), f = st.n ? st.done / st.n : 0, past = c <= t;
+    const bg = evs.length ? 'var(--event-soft)' : past && f > 0 ? `color-mix(in srgb, var(--green) ${Math.round(20 + f * 70)}%, #E4E7E2)` : past ? '#E4E7E2' : 'var(--surface)';
+    const lbl = [evs.map(x => x.ev.title).join(', '), st.n ? `${st.done} of ${st.n} done` : ''].filter(Boolean).join(', ');
+    h += `<button class="cell day${c === t ? ' today' : ''}${c === k ? ' sel' : ''}${evs.length ? ' ev' : ''}${f >= .67 && past && !evs.length ? ' light' : ''}" style="background:${bg}" data-act="cal-day" data-day="${c}" aria-label="${parse(c).toDateString()}${lbl ? ': ' + esc(lbl) : ''}">
+      <span class="cn">${d}</span>${dayItems(c).length && !past ? '<i class="dot"></i>' : ''}</button>`;
+  }
+  h += `</div><div class="grid-key"><span><i class="key-sw g"></i>Blocks done</span><span><i class="key-sw"></i>Event</span><span><i class="dot"></i> Planned</span></div></div>`;
   h += `<div class="grid-wrap"><div class="goal-top"><h2>Coming up</h2><button class="soft-btn" data-act="ev-new">+ Event</button></div>`;
-  h += up.length ? `<div class="ev-list">${up.map(x => x.html).join('')}</div>` : `<p class="muted-p">All-day events and anything you schedule with a time show up here.</p>`;
+  h += up.length ? `<div class="ev-list">${up.map(x => x.html).join('')}</div>` : `<p class="muted-p">All-day events and blocks you plan ahead show up here.</p>`;
   return h + `</div>`;
 }
 function renderToday() {
-  const k = viewDay, t = todayKey(), ev = dailySeg === 'events';
-  const st = streak();
-  $('#daily-seg').innerHTML = [['day', 'Day'], ['events', 'Events']].map(([v, n]) => `<button data-act="daily-seg" data-v="${v}" aria-pressed="${dailySeg === v}">${n}</button>`).join('');
-  if (ev) {
-    const m = calMonth || t.slice(0, 7);
-    $('#day-title').textContent = parse(m + '-01').toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-    $('#day-date').textContent = m === t.slice(0, 7) ? '' : 'Tap a day to open it';
-  } else {
-    $('#day-title').textContent = dayLabel(k);
-    $('#day-date').textContent = parse(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-  }
-  $('#streak').textContent = st ? `${st}-day streak` : '';
-  $('#today').innerHTML = ev ? eventsView() : dayView(k);
+  const k = viewDay, st = dayTotals(k);
+  $('#day-title').textContent = dayLabel(k);
+  $('#day-date').textContent = parse(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  $('#streak').textContent = st.n ? `${st.done}/${st.n} done${st.mins ? ` · ${fmtMins(st.mins)} blocked` : ''}` : '';
+  $('#today').innerHTML = dayView(k);
 }
 
 /* ---------- day planner actions ---------- */
-async function editDayItem(k, it) {
-  const r = await form({ title: it ? 'Edit' : 'Add to the day', ok: it ? 'Save' : 'Add', del: !!it, values: it ? { ...it, date: k } : { date: k },
-    body: it ? '' : 'Give it a time if it’s scheduled, like an appointment. It lands in the right spot in the flow.',
-    fields: [{ key: 'text', label: 'What' }, { key: 'time', label: 'Time', type: 'time', half: 1 }, { key: 'date', label: 'Day', type: 'date', half: 1 }] });
-  if (!r) return;
-  const d = S.days[k] ??= {};
-  if (r === 'delete') { d._items = dayItems(k).filter(x => x !== it); save(); return renderToday(); }
-  if (!r.text) return toast('Add what it is');
-  const to = r.date || k, timeChanged = !it || (it.time || '') !== r.time;
-  const item = it || { id: uid(), done: false };
-  Object.assign(item, { text: r.text, time: r.time || '' });
-  if (!item.time) delete item.time;
-  const key = 'i:' + item.id;
-  if (it && (to !== k || timeChanged)) { d._items = dayItems(k).filter(x => x !== it); if (d._order) d._order = d._order.filter(x => x !== key); }
-  if (!it || to !== k || timeChanged) {
-    const dd = S.days[to] ??= {};
-    (dd._items ??= []).push(item);
-    // place it by time in the order you already have
-    if (dd._order) { const keys = flowKeys(to).filter(x => x !== key); placeByTime(to, keys, key); dd._order = keys; }
+function endRule(rule, k) {
+  rule.until = addDays(k, -1);
+  if (rule.until < rule.from) S.routine = S.routine.filter(x => x !== rule);
+}
+// add or edit a block; preset carries what the picker chose (text, time, a linked note or step). Resolves to the day it landed on.
+async function editBlock(k, b, preset = {}) {
+  const rule = b?.rule && S.routine.find(r => r.id === b.rule);
+  const linked = b?.noteId || preset.noteId;
+  const start = preset.time || '';
+  const values = b ? { text: b.text, time: b.time, end: b.end, date: k, repeat: repeatOf(rule) }
+    : { text: preset.text || '', time: start, end: start ? fromMin(Math.min(toMin(start) + 60, 23 * 60 + 59)) : '', date: k, repeat: 'none' };
+  const fields = [{ key: 'text', label: 'What' }, { key: 'time', label: 'Start', type: 'time', half: 1 }, { key: 'end', label: 'End', type: 'time', half: 1 },
+    { key: 'date', label: 'Day', type: 'date', half: 1 }];
+  // blocks for a note or a project step happen once, so they don't repeat
+  if (!linked) fields.push({ key: 'repeat', label: 'Repeat', type: 'select', options: REPEAT_OPTS, half: 1 });
+  const r = await form({ title: b ? 'Edit block' : 'Block out time', ok: b ? 'Save' : 'Add', del: !!b, values, fields,
+    body: rule ? 'This block repeats. Changes apply from this day on.' : b ? '' : 'Leave the start empty to put it under Anytime.' });
+  if (!r) return null;
+  if (r === 'delete') {
+    if (rule) {
+      const v = await menu('Delete a repeating block', [{ value: 'one', label: 'Just this day' }, { value: 'all', label: 'This day and every day after', danger: true }]);
+      if (v === 'one') ((S.days[k] ??= {})._rskip ??= []).push(rule.id);
+      else if (v === 'all') endRule(rule, k);
+      else return null;
+    } else S.days[k]._items = dayItems(k).filter(x => x !== b);
+    save(); renderAll(); return null;
   }
+  if (!r.text) { toast('Add what it is'); return null; }
+  const to = r.date || k, rep = r.repeat || 'none';
+  const data = { text: r.text, time: r.time || '', end: r.time && r.end > r.time ? r.end : '' };
+  const dow = rep === 'weekly' ? [parse(to).getDay()] : DOW_SETS[rep];
+  if (rule) {
+    if (rep === 'none') {
+      endRule(rule, to);
+      ((S.days[to] ??= {})._items ??= []).push({ id: uid(), done: !!b.done, ...data });
+    } else if (to > rule.from) {
+      // keep the days before as they were and start the changed version here
+      endRule(rule, to);
+      const nr = { id: uid(), ...data, dow, from: to };
+      S.routine.push(nr);
+      if (S.days[k]?._rdone?.[rule.id]) S.days[k]._rdone[nr.id] = true;
+    } else Object.assign(rule, data, { dow, from: to });
+  } else if (rep !== 'none') {
+    // a one-off block that starts repeating becomes part of your routine from that day
+    if (b) S.days[k]._items = dayItems(k).filter(x => x !== b);
+    S.routine.push({ id: uid(), ...data, dow, from: to });
+  } else {
+    const item = b || { id: uid(), done: false };
+    if (!b) for (const f of ['noteId', 'subId', 'focus']) if (preset[f]) item[f] = preset[f];
+    Object.assign(item, data);
+    if (!item.time) delete item.time;
+    if (!item.end) delete item.end;
+    if (b && to !== k) S.days[k]._items = dayItems(k).filter(x => x !== b);
+    if (!b || to !== k) ((S.days[to] ??= {})._items ??= []).push(item);
+  }
+  save(); renderAll();
+  if (b && to !== k) toast(`Moved to ${dayName(to)}`);
+  return to;
+}
+// checking off a block for a note or step checks that off too; project worktime logs an update
+function syncLinked(k, e) {
+  if (!e.noteId) return '';
+  const f = findItem(e.noteId);
+  if (!f.it) return '';
+  if (e.subId) { const sb = f.it.subs.find(x => x.id === e.subId); if (sb) sb.done = e.done; return sb ? 'Step checked off too' : ''; }
+  if (!f.p.virtual) { f.it.done = e.done; f.it.doneAt = e.done ? Date.now() : null; return 'Note checked off too'; }
+  f.it.log = (f.it.log || []).filter(l => l.id !== e.logId);
+  delete e.logId;
+  if (!e.done) return '';
+  e.logId = uid();
+  const len = blockLen(e), dur = len ? fmtMins(len) : e.text.match(/\(([^)]+)\)$/)?.[1];
+  f.it.log.unshift({ id: e.logId, date: k, text: `Worked ${dur || 'on it'} (time block)` });
+  f.it.updated = Date.now();
+  return `Logged in ${f.it.text} updates`;
+}
+function toggleBlock(k, id) {
+  const b = blocksOn(k).find(x => x.id === id);
+  if (!b) return;
+  const d = S.days[k] ??= {};
+  let msg = '';
+  if (b.rule) { d._rdone ??= {}; if (b.done) delete d._rdone[b.rule]; else d._rdone[b.rule] = true; }
+  else { b.done = !b.done; msg = syncLinked(k, b); }
   save(); renderToday();
-  if (to !== k) toast(`Moved to ${dayLabel(to).toLowerCase() === 'today' ? 'today' : fmtRange({ start: to, end: to })}`);
+  if ((b.rule ? d._rdone[b.rule] : b.done) && msg) toast(msg);
 }
 async function dailyClick(act, b) {
   const k = viewDay;
-  if (act === 'daily-seg') { dailySeg = b.dataset.v; flowReorder = false; renderToday(); return window.scrollTo(0, 0); }
-  if (act === 'cal-day') { viewDay = b.dataset.day; dailySeg = 'day'; renderToday(); return window.scrollTo(0, 0); }
-  if (act === 'fl-add') return editDayItem(k, null);
-  if (act === 'fl-edit') return editDayItem(k, dayItems(k).find(x => x.id === b.dataset.id));
-  if (act === 'fl-check') { const it = dayItems(k).find(x => x.id === b.dataset.id); if (it) { it.done = !it.done; save(); renderToday(); } return; }
-  if (act === 'fl-reorder') { flowReorder = !flowReorder; return renderToday(); }
-  if (act === 'fl-move') {
-    const keys = flowKeys(k), i = keys.indexOf(b.dataset.key), j = i + +b.dataset.d;
-    if (i < 0 || !keys[j]) return;
-    [keys[i], keys[j]] = [keys[j], keys[i]];
-    saveOrder(k, keys); save(); renderToday();
-    return $(`#today [data-act="fl-move"][data-key="${b.dataset.key}"][data-d="${b.dataset.d}"]`)?.focus();
+  if (act === 'cal-day') { viewDay = b.dataset.day; renderToday(); return window.scrollTo(0, 0); }
+  if (act === 'cal-month') { const f = parse((calMonth || k.slice(0, 7)) + '-01'); f.setMonth(f.getMonth() + +b.dataset.d); calMonth = dkey(f).slice(0, 7); return renderToday(); }
+  if (act === 'fl-add') {
+    // a new block starts at the next whole hour today, or 9 AM on another day
+    const h = new Date().getHours() + 1;
+    return openPicker(k, b.dataset.any ? '' : k === todayKey() && h < 24 ? `${pad(h)}:00` : '09:00');
   }
+  if (act === 'tl-add') return openPicker(k, b.dataset.time);
+  if (act === 'fl-edit') { const bl = blocksOn(k).find(x => x.id === b.dataset.id); return bl && editBlock(k, bl); }
+  if (act === 'fl-check') return toggleBlock(k, b.dataset.id);
   if (act === 'fo-add') {
     const text = await ask({ title: 'Something to focus on', input: '', placeholder: 'e.g. FE study, Fitness, Raptor build', ok: 'Add' });
     if (text) { S.focus.push({ id: uid(), text }); save(); renderToday(); }
@@ -1146,10 +1201,10 @@ async function dailyClick(act, b) {
   }
   if (act === 'fo-open') {
     const f = S.focus.find(x => x.id === b.dataset.id); if (!f) return;
-    const v = await menu(f.text, [{ value: 'add', label: `Add to ${k === todayKey() ? 'today' : 'this day'}` }, { value: 'rename', label: 'Rename' },
+    const v = await menu(f.text, [{ value: 'add', label: `Block out time ${k === todayKey() ? 'today' : 'this day'}` }, { value: 'rename', label: 'Rename' },
       ...(S.focus.length > 1 ? [{ value: 'up', label: 'Move to the front' }] : []), { value: 'del', label: 'Remove from focus', danger: true }]);
-    if (v === 'add') { ((S.days[k] ??= {})._items ??= []).push({ id: uid(), text: f.text, done: false, focus: f.id }); toast('Added to the flow'); }
-    else if (v === 'rename') { const t = await ask({ title: 'Rename', input: f.text, ok: 'Save' }); if (t) f.text = t; }
+    if (v === 'add') return editBlock(k, null, { text: f.text, focus: f.id, time: '' });
+    if (v === 'rename') { const t = await ask({ title: 'Rename', input: f.text, ok: 'Save' }); if (t) f.text = t; }
     else if (v === 'up') S.focus = [f, ...S.focus.filter(x => x !== f)];
     else if (v === 'del') S.focus = S.focus.filter(x => x !== f);
     else return;
@@ -1157,68 +1212,57 @@ async function dailyClick(act, b) {
   }
 }
 
-/* ---------- picker ---------- */
-function openPicker(k, slotKey) {
-  const slot = slotsFor(k).find(s => s.key === slotKey);
-  pickCtx = { k, slotKey, menu: slot.menu, extra: !!slot.extra };
-  const cur = getSlot(k, slotKey);
-  $('#pick-title').textContent = `${slot.when}, ${dayLabel(k).toLowerCase() === 'today' ? 'today' : dayLabel(k)}`;
+/* ---------- picker: what goes in a block ---------- */
+function openPicker(k, time = '') {
+  pickCtx = { k, time };
+  $('#pick-title').textContent = time ? `${fmtTime(time)}, ${dayName(k)}` : `Anytime, ${dayName(k)}`;
   $('#pick-custom').value = '';
-  const rep = cur.repeat && S.repeats.find(r => r.id === cur.repeat);
-  $('#pick-rep').value = rep ? String(rep.every) : '0';
-  $('#pick-rep').hidden = !!slot.extra;
+  $('#pick-rep').hidden = true;
 
   let h = '';
   // every group in the picker can be collapsed; it remembers per group name
-  const group = (key, name, body) => fold('pk:' + key, `<h3>${name}</h3>`, `<div class="opts">${body}</div>`);
+  const group = (key, name, body, def = false) => fold('pk:' + key, `<h3>${name}</h3>`, `<div class="opts">${body}</div>`, { def });
   const noteOpts = (i, from) => {
-    let o = `<button class="opt${cur.noteId === i.id && !cur.subId ? ' cur' : ''}" data-act="pick-note" data-id="${i.id}">${esc(i.text)}${i.subs.length ? `<small>${i.subs.filter(x => !x.done).length} steps left${from ? ` · ${esc(from)}` : ''}</small>` : from ? `<small>${esc(from)}</small>` : ''}</button>`;
+    let o = `<button class="opt" data-act="pick-note" data-id="${i.id}">${esc(i.text)}${i.subs.length ? `<small>${i.subs.filter(x => !x.done).length} steps left${from ? ` · ${esc(from)}` : ''}</small>` : from ? `<small>${esc(from)}</small>` : ''}</button>`;
     for (const sb of i.subs.filter(x => !x.done))
-      o += `<button class="opt opt-sub${cur.subId === sb.id ? ' cur' : ''}" data-act="pick-sub" data-id="${i.id}" data-sub="${sb.id}">${esc(sb.text)}<small>Step of ${esc(i.text)}</small></button>`;
+      o += `<button class="opt opt-sub" data-act="pick-sub" data-id="${i.id}" data-sub="${sb.id}">${esc(sb.text)}<small>Step of ${esc(i.text)}</small></button>`;
     return o;
   };
+  if (S.focus.length) h += group('focus', 'Focus', S.focus.map(f => `<button class="opt" data-act="pick-focus" data-id="${f.id}">${esc(f.text)}</button>`).join(''));
   // Priorities first: everything in a notes project named Priorities, plus high-priority notes from any project
   const priP = prioritiesProject(), pri = [];
   for (const p of S.projects) for (const i of byPri(p.items.filter(i => !i.done)))
     if (p === priP || i.pri > 0) pri.push(noteOpts(i, p === priP ? '' : p.name));
   if (pri.length) h += group('priorities', 'Priorities', pri.join(''));
-  if (S.custom.length) {
-    h += group('custom', 'Your tasks', S.custom.map(t =>
-      `<button class="opt${cur.task === t && !cur.noteId ? ' cur' : ''}" data-act="pick-task" data-task="${esc(t)}">${esc(t)}</button>`).join(''));
-  }
+  if (S.custom.length) h += group('custom', 'Your tasks', S.custom.map(t => `<button class="opt" data-act="pick-task" data-task="${esc(t)}">${esc(t)}</button>`).join(''));
   // project worktime and the next steps of each active project or business
   for (const [kind, label] of [['pm', 'project'], ['biz', 'business']]) for (const x of S[kind]) {
     if (kind === 'pm' ? x.status !== 'active' : x.stage === 'paused') continue;
     const todo = x.subs.filter(s => !s.done).slice(0, 5);
-    const work = `Work on ${x.text} (1 hr)`;
     h += group(kind + ':' + x.id, `${esc(x.text)} (${label})`,
-      `<button class="opt${cur.noteId === x.id && !cur.subId ? ' cur' : ''}" data-act="pick-work" data-id="${x.id}">${esc(work)}<small>Logs an update when you finish it</small></button>`
-      + todo.map(sb => `<button class="opt opt-sub${cur.subId === sb.id ? ' cur' : ''}" data-act="pick-sub" data-id="${x.id}" data-sub="${sb.id}">${esc(sb.text)}</button>`).join(''));
+      `<button class="opt" data-act="pick-work" data-id="${x.id}">Work on ${esc(x.text)}<small>Logs an update when you check it off</small></button>`
+      + todo.map(sb => `<button class="opt opt-sub" data-act="pick-sub" data-id="${x.id}" data-sub="${sb.id}">${esc(sb.text)}</button>`).join(''));
   }
   for (const p of S.projects) {
     if (p === priP) continue;
     const open = byPri(p.items.filter(i => !i.done && !(i.pri > 0)));
     if (open.length) h += group('n:' + p.id, `${esc(p.name)} notes`, open.slice(0, 30).map(i => noteOpts(i)).join(''));
   }
-  if (h) h += `<h3 class="lists-h">Standard task lists</h3>`;
-  for (const cat of menuCats(slot.menu)) {
-    if (!cat.tasks.length) continue;
-    h += group('cat:' + cat.name, esc(cat.name), cat.tasks.map(t =>
-      `<button class="opt${cur.task === t && !cur.noteId ? ' cur' : ''}" data-act="pick-task" data-task="${esc(t)}">${esc(t)}</button>`).join(''));
+  const ideas = menuCats('all').filter(c => c.tasks.length);
+  if (ideas.length) {
+    h += `<h3 class="lists-h">Task ideas</h3>`;
+    for (const cat of ideas) h += group('cat:' + cat.name, esc(cat.name), cat.tasks.map(t => `<button class="opt" data-act="pick-task" data-task="${esc(t)}">${esc(t)}</button>`).join(''), true);
   }
-  h += `<div class="pick-foot">`;
-  if (cur.task) h += `<button class="btn ghost" data-act="pick-clear">Clear this day</button>`;
-  if (rep) h += `<button class="btn ghost" data-act="pick-stop">Stop repeating</button>`;
-  if (slotsFor(k).length > 1) h += `<button class="btn ghost" data-act="slot-remove">Remove this slot</button>`;
-  h += `<button class="btn ghost" data-act="pick-close">Close</button></div>`;
+  h += `<div class="pick-foot"><button class="btn ghost" data-act="pick-close">Close</button></div>`;
   $('#pick-body').innerHTML = h;
   $('#pick').showModal();
   $('#pick-body').scrollTop = 0;
 }
-function applyPick(task, noteId, subId) {
+function applyPick(task, extra = {}) {
   if (!pickCtx || !task) return;
-  assign(pickCtx.k, pickCtx.slotKey, task, noteId, noteId || pickCtx.extra ? 0 : +$('#pick-rep').value, subId);
-  $('#pick').close(); save(); renderAll();
+  const { k, time } = pickCtx;
+  $('#pick').close();
+  editBlock(k, null, { text: task, time, ...extra });
 }
 // typed tasks are remembered and shown first next time
 function pickCustom(task) {
@@ -1246,7 +1290,7 @@ function itemHTML(i, p) {
       <button class="open-btn" data-act="expand" aria-expanded="${isOpen}">
         <span class="t">${esc(i.text)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}
       </button>
-      ${i.done ? '' : `<button class="x plan-x row-plan" data-act="plan-note" aria-label="Put in daily three" title="Put in daily three">${CAL}</button>`}
+      ${i.done ? '' : `<button class="x plan-x row-plan" data-act="plan-note" aria-label="Plan into a day" title="Plan into a day">${CAL}</button>`}
     </div>${isOpen ? detailHTML(i, p) : ''}</li>`;
 }
 function detailHTML(i, p = proj()) {
@@ -1261,7 +1305,7 @@ function detailHTML(i, p = proj()) {
       <li class="sub${s.done ? ' done' : ''}" data-sub="${s.id}">
         <button class="check sm" data-act="sub-toggle" aria-label="${s.done ? 'Mark subtask not done' : 'Mark subtask done'}"></button>
         <input class="sub-in" data-edit="sub" value="${esc(s.text)}" aria-label="Subtask">
-        <button class="x plan-x" data-act="plan-sub" aria-label="Put this step in daily three" title="Put in daily three">${CAL}</button>
+        <button class="x plan-x" data-act="plan-sub" aria-label="Plan this step into a day" title="Plan into a day">${CAL}</button>
         <button class="x" data-act="sub-del" aria-label="Delete subtask">×</button>
       </li>`).join('')}</ul>
     <form class="sub-add" data-form="sub" autocomplete="off">
@@ -1269,8 +1313,9 @@ function detailHTML(i, p = proj()) {
       <button type="submit">Add</button>
     </form>
     <div class="actions">
-      <button class="soft-btn" data-act="plan-note">Put in daily three</button>
+      <button class="soft-btn" data-act="plan-note">Plan into a day</button>
       <button class="soft-btn" data-act="b-from-note">Start as project</button>
+      ${S.biz.length ? `<button class="soft-btn" data-act="b-to-biz">Send to business</button>` : ''}
       <label>Move to<select data-move>${opts}</select></label>
       <button class="danger-btn" data-act="delete">Delete</button>
     </div>
@@ -1538,7 +1583,8 @@ function renderDocs() {
 }
 
 const VIEWS = {
-  today: { el: '#v-today', render: () => renderToday(), title: () => 'Daily three' },
+  today: { el: '#v-today', render: () => renderToday(), title: () => 'Daily' },
+  week: { el: '#v-week', render: () => renderWeek(), title: () => 'Week in review' },
   notes: { el: '#v-notes', render: () => renderNotes(), title: () => proj().name },
   work: { el: '#v-work', render: () => renderWork(), title: () => 'Workouts' },
   goals: { el: '#v-goals', render: () => renderGoals(), title: () => 'Goals' },
@@ -1554,7 +1600,7 @@ function renderAll() {
   if (!VIEWS[S.tab]) S.tab = 'today';
   for (const [k, v] of Object.entries(VIEWS)) $(v.el).hidden = k !== S.tab;
   $('#quick-wrap').hidden = S.tab !== 'notes';
-  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === S.tab || (t.dataset.tab === 'more' && MORE_TABS.includes(S.tab))));
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === S.tab || (t.dataset.tab === 'more' && MORE_TABS.includes(S.tab)) || (t.dataset.tab === 'today' && S.tab === 'week')));
   document.title = `${VIEWS[S.tab].title()} · Jot`;
   VIEWS[S.tab].render();
 }
@@ -1614,35 +1660,30 @@ $('#ev-start').addEventListener('change', e => { if ($('#ev-end').value < e.targ
 
 /* ---------- plan a note or step into a day ---------- */
 async function planIntoDay(it, sb) {
-  const t = todayKey();
-  const days = [];
+  const t = todayKey(), days = [];
   for (let i = 0; i < 7; i++) {
-    const k = addDays(t, i), st = slotsFor(k).filter(s => !getSlot(k, s.key).task).length, evs = eventsOn(k).map(x => x.ev.title);
+    const k = addDays(t, i), n = blocksOn(k).length, evs = eventsOn(k).map(x => x.ev.title);
     days.push({ value: k, label: i < 2 ? dayLabel(k) : parse(k).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }),
-                sub: [...evs, st ? `${st} open slot${st > 1 ? 's' : ''}` : 'All slots filled'].join(' · ') });
+                sub: [...evs, n ? `${plural(n, 'block')} planned` : 'Nothing planned yet'].join(' · ') });
   }
   const k = await menu(`Plan “${sb ? sb.text : it.text}”`, days);
   if (!k) return;
-  const opts = slotsFor(k).map(s => { const cur = getSlot(k, s.key); return { value: s.key, label: s.when, sub: cur.task ? `Replaces “${cur.task}”` : 'Empty' }; });
-  opts.push({ value: '_new', label: '+ Add as an extra task' });
-  let key = await menu(dayLabel(k) === 'Today' ? 'Which slot today?' : `Which slot, ${dayLabel(k)}?`, opts);
-  if (!key) return;
-  if (key === '_new') key = addExtra(k);
-  assign(k, key, sb ? sb.text : it.text, it.id, 0, sb?.id);
-  save(); renderAll(); toast(`Planned for${dayLabel(k) === 'Today' || dayLabel(k) === 'Tomorrow' ? dayLabel(k).toLowerCase() : dayLabel(k)}`);
+  const virtual = findItem(it.id).p?.virtual;
+  const to = await editBlock(k, null, { text: sb ? sb.text : virtual ? `Work on ${it.text}` : it.text, noteId: it.id, subId: sb?.id, time: '' });
+  if (to) toast(`Planned for ${dayName(to)}`);
 }
 
-/* ---------- note done <-> slot done ---------- */
+/* ---------- note done <-> block done ---------- */
 function setNoteDone(it, done) {
   it.done = done; it.doneAt = done ? Date.now() : null;
-  // reflect in today's (or the latest) planned slot for this note
+  // reflect in today's (or the latest) planned block for this note
   const k = linkedDays(it.id).filter(d => d <= todayKey()).pop();
-  if (k) for (const e of Object.values(S.days[k])) if (e?.noteId === it.id && !e.subId) e.done = done;
+  if (k) for (const e of dayItems(k)) if (e.noteId === it.id && !e.subId) e.done = done;
 }
 function setSubDone(it, sb, done) {
   sb.done = done;
   const k = linkedDays(it.id).filter(d => d <= todayKey()).pop();
-  if (k) for (const e of Object.values(S.days[k])) if (e?.subId === sb.id) e.done = done;
+  if (k) for (const e of dayItems(k)) if (e.subId === sb.id) e.done = done;
 }
 
 /* ---------- clicks ---------- */
@@ -1658,86 +1699,42 @@ document.addEventListener('click', async e => {
 
   switch (b.dataset.act) {
     /* daily */
-    case 'day-prev': case 'day-next': {
-      const d = b.dataset.act === 'day-next' ? 1 : -1;
-      // in the Events view the arrows page through months
-      if (dailySeg === 'events') { const f = parse((calMonth || todayKey().slice(0, 7)) + '-01'); f.setMonth(f.getMonth() + d); calMonth = dkey(f).slice(0, 7); }
-      else { viewDay = addDays(viewDay, d); flowReorder = false; }
-      renderToday(); break;
-    }
+    case 'day-prev': case 'day-next':
+      viewDay = addDays(viewDay, b.dataset.act === 'day-next' ? 1 : -1); calMonth = null; renderToday(); break;
     case 'goto': if (viewDay === addDays(todayKey(), -1) && b.dataset.day === todayKey()) { (S.days[viewDay] ??= {})._reviewed = true; save(); }
-      viewDay = b.dataset.day; renderToday(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
-    case 'pick': openPicker(viewDay, b.dataset.slot); break;
-    case 'flip': {
-      const cur = getSlot(viewDay, b.dataset.slot); if (!cur.task) break;
-      const entry = { task: cur.task, done: !cur.done };
-      if (cur.noteId) entry.noteId = cur.noteId;
-      if (cur.subId) entry.subId = cur.subId;
-      if (cur.repeat) entry.repeat = cur.repeat;
-      setSlot(viewDay, b.dataset.slot, entry);
-      let msg = '';
-      if (entry.noteId) {
-        const f = findItem(entry.noteId);
-        if (f.it && entry.subId) { const sb = f.it.subs.find(x => x.id === entry.subId); if (sb) sb.done = entry.done; msg = 'Step checked off in your notes'; }
-        else if (f.it && !f.p.virtual) { f.it.done = entry.done; f.it.doneAt = entry.done ? Date.now() : null; msg = 'Note checked off too'; }
-        else if (f.it) {
-          // project worktime: finishing it logs an update on the project; unchecking takes it back
-          f.it.log = (f.it.log || []).filter(l => l.id !== cur.logId);
-          if (entry.done) {
-            entry.logId = uid();
-            const dur = entry.task.match(/\(([^)]+)\)$/)?.[1];
-            f.it.log.unshift({ id: entry.logId, date: viewDay, text: `Worked ${dur || 'on it'} (daily three)` });
-            f.it.updated = Date.now(); msg = `Logged in ${f.it.text} updates`;
-          }
-        }
-      }
-      save(); renderToday();
-      if (entry.done && msg) toast(msg);
-      break;
-    }
-    case 'pick-note': { const f = findItem(b.dataset.id); if (f.it) applyPick(f.it.text, f.it.id); break; }
-    case 'pick-work': { const f = findItem(b.dataset.id); if (f.it) applyPick(`Work on ${f.it.text} (1 hr)`, f.it.id); break; }
+      viewDay = b.dataset.day; calMonth = null; renderToday(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+    case 'pick-note': { const f = findItem(b.dataset.id); if (f.it) applyPick(f.it.text, { noteId: f.it.id }); break; }
+    case 'pick-work': { const f = findItem(b.dataset.id); if (f.it) applyPick(`Work on ${f.it.text}`, { noteId: f.it.id }); break; }
     case 'pick-sub': {
       const f = findItem(b.dataset.id), sb = f.it?.subs.find(x => x.id === b.dataset.sub);
-      if (sb) applyPick(sb.text, f.it.id, sb.id);
+      if (sb) applyPick(sb.text, { noteId: f.it.id, subId: sb.id });
       break;
     }
+    case 'pick-focus': { const f = S.focus.find(x => x.id === b.dataset.id); if (f) applyPick(f.text, { focus: f.id }); break; }
     case 'pick-task': S.custom.includes(b.dataset.task) ? pickCustom(b.dataset.task) : applyPick(b.dataset.task); break;
     case 'pick-custom': pickCustom($('#pick-custom').value.trim()); break;
     case 'ev-new': openEvent(null, viewDay); break;
     case 'ev-edit': { const ev = S.events.find(x => x.id === b.dataset.ev); if (ev) openEvent(ev); break; }
-    case 'ev-show': (S.days[viewDay] ??= {})._show = true; save(); renderToday(); break;
-    case 'slot-add': { const key = addExtra(viewDay); save(); renderToday(); openPicker(viewDay, key); break; }
-    case 'slot-remove': removeSlot(pickCtx.k, pickCtx.slotKey); $('#pick').close(); save(); renderAll(); break;
     case 'pick-surprise': {
-      const all = menuCats(pickCtx.menu).flatMap(c => c.tasks);
-      const used = slotsFor(pickCtx.k).map(s => getSlot(pickCtx.k, s.key).task);
-      const pool = all.filter(t => !used.includes(t));
-      const pickFrom = pool.length ? pool : all;
+      const all = menuCats('all').flatMap(c => c.tasks), used = blocksOn(pickCtx.k).map(x => x.text);
+      const pool = all.filter(t => !used.includes(t)), pickFrom = pool.length ? pool : all;
       if (pickFrom.length) applyPick(pickFrom[Math.floor(Math.random() * pickFrom.length)]);
-      break;
-    }
-    case 'pick-clear': setSlot(pickCtx.k, pickCtx.slotKey, { task: '', done: false }); $('#pick').close(); save(); renderAll(); break;
-    case 'pick-stop': {
-      const cur = getSlot(pickCtx.k, pickCtx.slotKey);
-      const r = S.repeats.find(x => x.id === cur.repeat);
-      if (r) { r.end = addDays(pickCtx.k, -1); if (r.end < r.start) S.repeats = S.repeats.filter(x => x !== r); }
-      $('#pick').close(); save(); renderAll(); toast('Stopped repeating from this day on');
       break;
     }
     case 'pick-close': $('#pick').close(); break;
     case 'today-menu': {
-      const d = S.days[viewDay], changed = d?._extra?.length || d?._hide?.length;
-      const v = await menu('Daily three', [
+      const v = await menu('Daily', [
+        { value: 'week', label: 'Week in review', sub: 'Look back at the week and set up the next' },
         { value: 'event', label: 'Add an all-day event', sub: 'Hunting trip, holiday, travel day' },
-        { value: 'lists', label: 'Edit task lists' },
-        ...(changed ? [{ value: 'reset-slots', label: 'Reset slots for this day', sub: 'Back to the default slots' }] : []),
+        ...(S.routine.length ? [{ value: 'routine', label: 'Repeating blocks', sub: plural(S.routine.filter(r => !r.until || r.until >= todayKey()).length, 'block') }] : []),
+        { value: 'lists', label: 'Edit task ideas', sub: 'The ideas at the bottom of the block picker' },
         { value: 'export', label: 'Export backup', sub: 'Everything in Jot' },
         { value: 'import', label: 'Import backup' }
       ]);
-      if (v === 'event') openEvent(null, viewDay);
+      if (v === 'week') openWeek();
+      else if (v === 'event') openEvent(null, viewDay);
+      else if (v === 'routine') routineMenu();
       else if (v === 'lists') openLists();
-      else if (v === 'reset-slots') { (d._extra || []).forEach(x => delete d[x]); delete d._extra; delete d._hide; save(); renderToday(); }
       else if (v === 'export') exportBackup();
       else if (v === 'import') $('#file').click();
       break;
@@ -2028,7 +2025,7 @@ $('#file').addEventListener('change', async e => {
                     body: full ? 'All notes and daily history will be replaced by this backup.' : 'This is a notes-only backup. Your notes will be replaced; daily history stays.',
                     ok: 'Replace', danger: true })) {
       S = full ? Object.assign(fresh(), d) : Object.assign(S, { projects: d.projects, current: 'inbox' });
-      migrateGoals();
+      migrateGoals(); migrateBlocks();
       open = null; save(); renderAll(); toast('Backup restored');
     }
   } catch (err) { toast('That file isn’t a Jot backup'); }
@@ -2369,6 +2366,7 @@ function renderMore() {
     + row('notify', 'Notifications', notifySummary())
     + row('car', 'Car', !curCar() ? 'Track and predict maintenance and inspections' : al.length ? `${al[0].it.name}: ${dueText(al[0].d).toLowerCase()}` : 'Nothing due in the next 30 days',
           al.length ? (al[0].d.state === 'over' ? 'due-over' : 'due-soon') : '')
+    + `<button class="hub-row" data-act="m-news"><span class="lr-main"><b>What’s new</b><small>${esc(WHATS_NEW[0].title)}, ${fmtDate(WHATS_NEW[0].date)}</small></span><span class="chev">›</span></button>`
     + `<h3 class="day-h">Backup</h3><div class="btn-row"><button class="pill" data-act="m-cloud">Cloud backup</button><span id="cloud-summary" class="muted-p" role="status"></span><button class="pill" data-act="m-export">Export backup</button><button class="pill" data-act="m-import">Import backup</button></div>`;
   cloud?.refreshUI();
 }
@@ -2385,9 +2383,9 @@ const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in win
 let setupText = {};
 function notifySettings() { S.notify = { ...NOTIFY_DEFAULTS, ...(S.notify || {}) }; return S.notify; }
 function notifySummary() {
-  if (!S.notify?.on) return 'Reminders for scheduled items and your Daily 3';
+  if (!S.notify?.on) return 'Reminders for your time blocks and day plan';
   const n = notifySettings();
-  return [n.items ? 'Scheduled items' : '', n.amOn ? `morning ${fmtTime(n.am)}` : '', n.pmOn ? `evening ${fmtTime(n.pm)}` : ''].filter(Boolean).join(', ') || 'All reminders off';
+  return [n.items ? 'Time blocks' : '', n.amOn ? `morning ${fmtTime(n.am)}` : '', n.pmOn ? `evening ${fmtTime(n.pm)}` : ''].filter(Boolean).join(', ') || 'All reminders off';
 }
 async function pushReg() {
   if (!pushSupported()) return null;
@@ -2400,10 +2398,10 @@ function renderNotify() {
     <input class="field nt-time" type="time" data-nt="${key}" value="${n[key]}" aria-label="${label} time"></div>${hint ? `<p class="muted-p small">${hint}</p>` : ''}`;
   let h = `<div class="card"><h2>This device</h2><p class="muted-p" id="nt-status">Checking…</p><p class="muted-p small" id="nt-check" hidden></p><div class="btn-row" id="nt-btns"></div></div>
     <div class="card"><h2>Remind me about</h2>
-      <div class="nt-row"><label class="chk"><input type="checkbox" data-nt="items"${n.items ? ' checked' : ''}> Scheduled items in the flow of the day</label>
+      <div class="nt-row"><label class="chk"><input type="checkbox" data-nt="items"${n.items ? ' checked' : ''}> Time blocks, when they start</label>
         <select class="field nt-time" data-nt="lead" aria-label="How early">${LEADS.map(([v, l]) => `<option value="${v}"${+n.lead === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
-      ${time('am', 'amOn', 'Morning Daily 3 nudge', 'Your tasks for the day, or a reminder to pick them.')}
-      ${time('pm', 'pmOn', 'Evening Daily 3 check-in', 'Only if the Daily 3 isn’t done yet.')}
+      ${time('am', 'amOn', 'Morning plan', 'What’s blocked out today, or a nudge to plan your day.')}
+      ${time('pm', 'pmOn', 'Evening check-in', 'Only if some of today’s blocks aren’t checked off.')}
       <p class="muted-p small">Reminders follow what’s in your cloud backup, so changes reach them after Jot syncs.</p></div>`;
   const step = (num, title, body) => `<li><b>${num}. ${title}</b><span>${body}</span></li>`;
   h += fold('nt:setup', 'One-time Supabase setup', `<div class="card"><ol class="nt-steps">
@@ -2625,7 +2623,7 @@ function stepsHTML(e, ph) {
     <li class="sub${s.done ? ' done' : ''}" data-sub="${s.id}">
       <button class="check sm" data-act="b-sub-toggle" aria-label="${s.done ? 'Mark step not done' : 'Mark step done'}"></button>
       <input class="sub-in" data-bedit="sub" value="${esc(s.text)}" aria-label="Step">
-      <button class="x plan-x" data-act="b-sub-plan" aria-label="Put this step in daily three" title="Put in daily three">${CAL}</button>
+      <button class="x plan-x" data-act="b-sub-plan" aria-label="Plan this step into a day" title="Plan into a day">${CAL}</button>
       <button class="x" data-act="b-sub-del" aria-label="Delete step">×</button>
     </li>`).join('')}</ul>
     <form class="sub-add" data-form="b-sub" autocomplete="off"><input placeholder="${ph}" aria-label="${ph}" enterkeyhint="done"><button type="submit">Add</button></form>`;
@@ -2770,7 +2768,7 @@ function showBuild(kind, id) {
   S.tab = 'build'; S.buildSeg = kind; openBuild = { kind, id }; bizSec = 'over'; open = null;
   save(); renderAll(); window.scrollTo(0, 0);
 }
-// a note becomes a tracked project: same id, so anything planned in the daily three stays linked
+// a note becomes a tracked project: same id, so any blocks planned for it stay linked
 function startFromNote(p, it) {
   p.items = p.items.filter(x => x !== it);
   S.pm.unshift(newPm(it.text, { id: it.id, note: it.note || '', subs: it.subs || [] }));
@@ -2795,6 +2793,11 @@ async function buildClick(act, b) {
   if (act === 'b-from-note') {
     const { p, it } = findItem(b.closest('.item')?.dataset.id);
     if (it && !p.virtual && await ask({ title: 'Start this as a project?', body: `“${it.text}” moves from ${p.name} to the Projects tab with its notes and subtasks.`, ok: 'Start project' })) startFromNote(p, it);
+    return;
+  }
+  if (act === 'b-to-biz') {
+    const { p, it } = findItem(b.closest('.item')?.dataset.id);
+    if (it && !p.virtual) await sendToBiz(p, it);
     return;
   }
   if (act === 'b-new-biz') {
@@ -2873,9 +2876,9 @@ async function buildClick(act, b) {
 $('#build').addEventListener('input', ev => {
   const el = ev.target, k = el.dataset.bedit, e = buildEnt();
   if (!k || !e || el.type === 'date') return;
-  const v = el.value, relink = (match, text) => { for (const d of Object.values(S.days)) for (const s of Object.values(d)) if (s && match(s)) s.task = typeof text === 'function' ? text(s.task) : text; };
+  const v = el.value, relink = (match, text) => { for (const d of Object.values(S.days)) for (const s of d._items || []) if (match(s)) s.text = typeof text === 'function' ? text(s.text) : text; };
   if (k === 'text') { if (!v.trim()) return; e.text = v.trim(); $('#build-title').textContent = e.text;
-    relink(s => s.noteId === e.id && !s.subId, t => { const m = t.match(/^Work on .+ (\([^)]+\))$/); return m ? `Work on ${e.text} ${m[1]}` : e.text; }); }
+    relink(s => s.noteId === e.id && !s.subId, t => /^Work on /.test(t) ? `Work on ${e.text}` : e.text); }
   else if (k === 'sub') { const s = e.subs.find(x => x.id === el.closest('.sub').dataset.sub); if (!s || !v.trim()) return; s.text = v.trim(); relink(x => x.subId === s.id, s.text); }
   else if (k === 'budget') e.budget = Math.max(0, +v || 0);
   else if (k === 'doc-title' || k === 'doc-body') {
@@ -2905,6 +2908,189 @@ $('#build').addEventListener('submit', ev => {
 $('#build').addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.matches('.title-in, .sub-in, [data-bedit="budget"]')) { ev.preventDefault(); ev.target.blur(); }
 });
+
+/* ---------- repeating blocks ---------- */
+const repLabel = r => repeatOf(r) === 'weekly' ? `Every ${parse(r.from).toLocaleDateString(undefined, { weekday: 'long' })}` : REPEAT_OPTS.find(o => o[0] === repeatOf(r))[1];
+async function routineMenu() {
+  const t = todayKey(), live = S.routine.filter(r => !r.until || r.until >= t);
+  if (!live.length) return toast('No repeating blocks');
+  const id = await menu('Repeating blocks', live.map(r => ({ value: r.id, label: r.text, sub: `${repLabel(r)} · ${r.time ? blockWhen(r) : 'anytime'}` })));
+  const r = live.find(x => x.id === id);
+  if (!r) return;
+  const v = await menu(r.text, [{ value: 'stop', label: 'Stop repeating from today', sub: 'Past days keep it', danger: true }]);
+  if (v !== 'stop') return;
+  endRule(r, t); save(); renderToday(); toast('Stopped repeating');
+}
+
+/* ---------- week in review ---------- */
+// S.reviews[weekStart] = { wins, hard, next, seen }: your notes on a week, and whether its review has been opened
+let reviewWs = null;
+// Monday to Friday you look back at last week; on the weekend, at this one
+const defaultReviewWeek = () => { const t = todayKey(), dow = parse(t).getDay(); return weekStart(dow === 0 || dow === 6 ? t : addDays(t, -7)); };
+function openWeek(ws) {
+  reviewWs = ws || defaultReviewWeek();
+  S.tab = 'week'; save(); renderAll(); window.scrollTo(0, 0);
+}
+function weekData(ws) {
+  const we = addDays(ws, 6), inWk = k => k && k >= ws && k <= we;
+  const startMs = parse(ws).getTime(), endMs = parse(addDays(we, 1)).getTime();
+  const days = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = addDays(ws, i); return { k, bs: blocksOn(k) }; });
+  const all = days.flatMap(d => d.bs.map(b => ({ ...b, k: d.k })));
+  // what the time went to: blocks you checked off, grouped by project or by name
+  const where = {};
+  for (const b of all) {
+    if (!b.done || !blockLen(b)) continue;
+    const f = b.noteId && findItem(b.noteId), name = f?.p?.virtual ? f.it.text : b.text;
+    where[name] = (where[name] || 0) + blockLen(b);
+  }
+  const notes = S.projects.flatMap(p => p.items.filter(i => i.done && i.doneAt >= startMs && i.doneAt < endMs).map(i => ({ text: i.text, from: p.name })));
+  const updates = [...S.pm, ...S.biz].map(e => ({ e, n: (e.log || []).filter(l => inWk(l.date)).length })).filter(x => x.n);
+  const wk = S.workouts.filter(w => inWk(w.date));
+  const goals = [];
+  for (const g of S.goals) for (const t of g.trackers) {
+    const l = (t.log || []).filter(x => inWk(x.date));
+    if (!l.length) continue;
+    goals.push(`${g.name}, ${t.name.toLowerCase()}: ${t.kind === 'days' ? plural(l.length, 'day') : t.kind === 'score' ? `latest ${fmtV(t, l.at(-1).v)}` : fmtV(t, l.reduce((a, x) => a + x.v, 0))}`);
+  }
+  const books = S.books.filter(b => inWk(b.finished)).map(b => b.title);
+  const bookNotes = S.books.reduce((a, b) => a + (b.notes || []).filter(n => inWk(n.date)).length, 0);
+  const money = S.biz.map(e => { const m = e.money.filter(x => inWk(x.date)), s = k => m.filter(x => x.kind === k).reduce((a, x) => a + (x.amt || 0), 0); return { e, inc: s('in'), out: s('out'), n: m.length }; }).filter(x => x.n);
+  return { we, days, all, where, notes, updates, wk, goals, books, bookNotes, money };
+}
+function renderWeek() {
+  const t = todayKey(), ws = reviewWs ||= defaultReviewWeek(), cur = ws === weekStart(t), D = weekData(ws), we = D.we;
+  $('#week-range').textContent = `${fmtDay(ws)} – ${fmtDay(we)}${cur ? ' · so far' : ''}`;
+  $('#week-next').disabled = cur;
+  const rv = S.reviews[ws] ??= {};
+  if (!rv.seen) { rv.seen = true; save(); }
+
+  const done = D.all.filter(b => b.done), mins = D.all.reduce((a, b) => a + blockLen(b), 0), doneMins = done.reduce((a, b) => a + blockLen(b), 0);
+  let h = `<div class="card"><h2>Time blocks</h2>`;
+  if (!D.all.length) h += `<p class="muted-p">Nothing was blocked out this week.</p>`;
+  else {
+    h += `<div class="stat-row"><div><b>${done.length}/${D.all.length}</b><span>blocks done</span></div><div><b>${doneMins ? fmtMins(doneMins) : '0 h'}</b><span>of ${mins ? fmtMins(mins) : '0 h'} blocked</span></div><div><b>${Math.round(done.length / D.all.length * 100)}%</b><span>follow-through</span></div></div>`;
+    h += D.days.map(({ k, bs }) => {
+      const d = bs.filter(b => b.done).length, m = bs.filter(b => b.done).reduce((a, b) => a + blockLen(b), 0);
+      return `<button class="type-row wr-day" data-act="wr-day" data-day="${k}"><span>${parse(k).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</span><span class="bar"><i style="width:${bs.length ? d / bs.length * 100 : 0}%"></i></span><span>${bs.length ? `${d}/${bs.length}${m ? ` · ${fmtMins(m)}` : ''}` : '–'}</span></button>`;
+    }).join('');
+    const where = Object.entries(D.where).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    if (where.length) h += `<h3 class="mini-h">Where the time went</h3>` + where.map(([name, m]) => `<div class="lr-line"><span>${esc(name)}</span><b>${fmtMins(m)}</b></div>`).join('');
+  }
+  h += `</div>`;
+
+  const got = [];
+  if (D.notes.length) got.push(`<h3 class="mini-h">Notes checked off · ${D.notes.length}</h3><ul class="wr-list">${D.notes.slice(0, 10).map(n => `<li>${esc(n.text)} <small>${esc(n.from)}</small></li>`).join('')}${D.notes.length > 10 ? `<li><small>and ${D.notes.length - 10} more</small></li>` : ''}</ul>`);
+  if (D.updates.length) got.push(`<h3 class="mini-h">Projects and businesses</h3>` + D.updates.map(x => `<div class="lr-line"><span>${esc(x.e.text)}</span><b>${plural(x.n, 'update')}</b></div>`).join(''));
+  if (D.wk.length) got.push(`<h3 class="mini-h">Workouts</h3><div class="lr-line"><span>${[...new Set(D.wk.map(w => w.type))].map(esc).join(', ')}</span><b>${D.wk.length}× · ${fmtMins(D.wk.reduce((a, w) => a + w.mins, 0))}</b></div>`);
+  if (D.goals.length) got.push(`<h3 class="mini-h">Goals</h3><ul class="wr-list">${D.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul>`);
+  if (D.money.length) got.push(`<h3 class="mini-h">Money</h3>` + D.money.map(x => `<div class="lr-line"><span>${esc(x.e.text)}</span><b>${x.inc ? `+${usd(x.inc)}` : ''}${x.inc && x.out ? ' / ' : ''}${x.out ? `−${usd(x.out)}` : ''}</b></div>`).join(''));
+  if (D.books.length || D.bookNotes) got.push(`<h3 class="mini-h">Reading</h3><ul class="wr-list">${D.books.map(b => `<li>Finished ${esc(b)}</li>`).join('')}${D.bookNotes ? `<li>${plural(D.bookNotes, 'reading note')}</li>` : ''}</ul>`);
+  h += `<div class="card"><h2>Got done</h2>${got.join('') || `<p class="muted-p">Checked-off notes, project updates, workouts, goal progress and reading for the week show up here.</p>`}</div>`;
+
+  const q = (key, label, ph) => `<label class="lbl">${label}<textarea class="field" data-wr="${key}" placeholder="${ph}">${esc(rv[key] || '')}</textarea></label>`;
+  h += `<div class="card"><h2>Looking back</h2>
+    ${q('wins', 'What went well', 'Wins, big or small')}
+    ${q('hard', 'What got in the way', 'Where the plan slipped, and why')}
+    ${q('next', 'Focus for next week', 'One to three things that matter most')}</div>`;
+
+  // a look at the week ahead, to plan from
+  const nx = addDays(we, 1), evs = S.events.map(ev => ({ ev, occ: nextOccurrence(ev, nx) })).filter(x => x.occ && x.occ.start <= addDays(nx, 6));
+  const planned = [0, 1, 2, 3, 4, 5, 6].reduce((a, i) => a + dayItems(addDays(nx, i)).length, 0);
+  h += `<div class="card"><h2>Next week</h2><p class="muted-p">${[evs.length ? evs.map(x => `${esc(x.ev.title)} (${fmtRange(x.occ)})`).join(', ') : '', planned ? `${plural(planned, 'block')} already planned` : 'Nothing blocked out yet'].filter(Boolean).join(' · ')}</p>
+    <button class="btn wr-plan" data-act="wr-day" data-day="${nx}">Plan ${fmtDay(nx)} onward</button></div>`;
+  $('#week').innerHTML = h;
+}
+function weekClick(act, b) {
+  if (act === 'wr-open') return openWeek(b.dataset.ws);
+  if (act === 'wr-prev' || act === 'wr-next') { reviewWs = addDays(reviewWs || defaultReviewWeek(), act === 'wr-next' ? 7 : -7); renderWeek(); return window.scrollTo(0, 0); }
+  if (act === 'wr-day') { viewDay = b.dataset.day; calMonth = null; S.tab = 'today'; save(); renderAll(); window.scrollTo(0, 0); }
+}
+$('#week').addEventListener('input', e => {
+  const k = e.target.dataset.wr; if (!k || !reviewWs) return;
+  const rv = S.reviews[reviewWs] ??= {}, v = e.target.value;
+  if (v.trim()) rv[k] = v; else delete rv[k];
+  save();
+});
+
+/* ---------- send a note to a business ---------- */
+async function sendToBiz(p, it) {
+  const id = await menu(`Send “${it.text}” to`, S.biz.map(e => ({ value: e.id, label: e.text, sub: BIZ_STAGES[e.stage] || '' })));
+  const e = S.biz.find(x => x.id === id);
+  if (!e) return;
+  const openSubs = it.subs.filter(s => !s.done);
+  const as = await menu(`Add to ${e.text} as`, [
+    { value: 'step', label: 'A roadmap step', sub: openSubs.length ? `Its ${plural(openSubs.length, 'open subtask')} become steps too` : 'Something to get done' },
+    { value: 'doc', label: 'A business note', sub: 'Ideas, research, details to keep' }]);
+  if (!as) return;
+  const addMod = m => { if (!e.mods.includes(m)) e.mods.push(m); };
+  const blocks = Object.values(S.days).flatMap(d => (d._items || []).filter(x => x.noteId === it.id));
+  if (as === 'step') {
+    addMod('roadmap');
+    const step = { id: uid(), text: it.text, done: false }, extra = openSubs.map(s => ({ id: s.id, text: s.text, done: false }));
+    e.subs.push(step, ...extra);
+    if (it.note?.trim()) { addMod('notes'); e.docs.push({ id: uid(), title: it.text, body: it.note }); }
+    // blocks already planned for the note now count toward the business step
+    for (const x of blocks) { x.noteId = e.id; if (!extra.some(s => s.id === x.subId)) x.subId = step.id; }
+  } else {
+    addMod('notes');
+    const body = [it.note || '', ...it.subs.map(s => `${s.done ? '[x]' : '[ ]'} ${s.text}`)].filter(Boolean).join('\n');
+    e.docs.push({ id: uid(), title: it.text, body });
+    for (const x of blocks) { delete x.noteId; delete x.subId; }
+  }
+  e.updated = Date.now();
+  p.items = p.items.filter(x => x !== it); open = null;
+  save(); renderNotes(); toast(`Sent to ${e.text}`);
+}
+
+/* ---------- what's new ---------- */
+// Add an entry at the top when you send out an update, with a higher v. Each device shows the entries it hasn't seen once.
+const WHATS_NEW = [
+  { v: 2, date: '2026-12-05', title: 'Block out your days', items: [
+    'The Daily 3 is retired. The Daily tab is now a timeline: tap an hour to block it out, or add something for anytime that day.',
+    'Blocks can repeat every day, on weekdays, on weekends or weekly. Your Daily 3 tasks moved over as anytime items, and daily or weekly repeats became repeating blocks.',
+    'Day and Events are one view: a week strip on top, with the month calendar and what’s coming up folded away under Calendar.',
+    'Week in review: your blocks, what got done, project updates, workouts and a few lines to look back. It’s in the Daily ⋯ menu and shows up on Sundays and Mondays.',
+    'Send to business: open a note and send it to one of your businesses as a roadmap step or a note.',
+    'And this screen: after each update Jot shows what changed. Find it again under More → What’s new.'
+  ] }
+];
+const NEWS_KEY = 'jot-news-seen';
+function showNews(since = 0, all = false) {
+  const list = all ? WHATS_NEW.slice(0, 5) : WHATS_NEW.filter(n => n.v > since);
+  if (!list.length) return;
+  $('#news-body').innerHTML = list.map(n => `<h3>${esc(n.title)}</h3><small>${fmtDate(n.date)}</small><ul>${n.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`).join('');
+  $('#news').showModal();
+  $('#news-body').scrollTop = 0;
+}
+$('#news').addEventListener('close', () => { try { localStorage.setItem(NEWS_KEY, String(WHATS_NEW[0].v)); } catch (e) {} });
+
+/* ---------- moving from the Daily 3 to time blocks ---------- */
+// Daily 3 tasks become anytime blocks on their day (done state and links kept); repeats that still run every day or every
+// week become repeating blocks. Runs once; S.blocksV marks it done.
+function migrateBlocks() {
+  if (S.blocksV) return false;
+  const t = todayKey();
+  for (const d of Object.values(S.days)) {
+    for (const key of Object.keys(d)) {
+      const e = d[key];
+      if (key.startsWith('_') || !e || typeof e !== 'object') continue;
+      if (e.task) {
+        const it = { id: uid(), text: e.task, done: !!e.done };
+        for (const f of ['noteId', 'subId', 'logId']) if (e[f]) it[f] = e[f];
+        (d._items ??= []).push(it);
+      }
+      delete d[key];
+    }
+    delete d._extra; delete d._hide; delete d._order; delete d._show;
+  }
+  for (const r of S.repeats || []) {
+    if ((r.end && r.end < t) || ![1, 7].includes(r.every)) continue;
+    S.routine.push({ id: uid(), text: r.task, time: '', end: '', dow: r.every === 1 ? [...DOW_SETS.daily] : [parse(r.start).getDay()], from: r.start > t ? r.start : t });
+  }
+  delete S.repeats;
+  S.blocksV = 1;
+  return true;
+}
 
 /* ---------- voice notes ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3047,7 +3233,9 @@ document.addEventListener('click', ev => {
   if (pre === 'c-') carClick(act, b);
   else if (pre === 'k-') bookClick(act, b);
   else if (act.startsWith('nt-')) notifyClick(act, b);
-  else if (/^(fl-|fo-|cal-day$|daily-seg$)/.test(act)) dailyClick(act, b);
+  else if (/^(fl-|fo-|tl-|cal-)/.test(act)) dailyClick(act, b);
+  else if (act.startsWith('wr-')) weekClick(act, b);
+  else if (act === 'm-news') showNews(0, true);
   else if (pre === 'b-') buildClick(act, b);
   else if (pre === 'v-') voiceClick(act);
   else if (act === 'm-cloud') cloud?.open();
@@ -3062,10 +3250,17 @@ else if (params.has('today')) S.tab = 'today';
 else if (params.has('dictate')) { S.tab = 'notes'; setTimeout(openVoice, 300); }
 else if (VIEWS[params.get('tab')]) S.tab = params.get('tab');
 migrateGoals();
+migrateBlocks();
 // reminders go out in the time zone of the device you last used
 if (S.notify?.on && S.notify.tz !== deviceTz()) S.notify.tz = deviceTz();
 renderAll();
 if (params.has('add')) setTimeout(() => $('#q').focus(), 150);
+// show what changed since this device last looked; a brand-new install starts caught up
+{
+  let seen = 0;
+  try { seen = +localStorage.getItem(NEWS_KEY) || 0; if (!hadData && !seen) localStorage.setItem(NEWS_KEY, String(WHATS_NEW[0].v)); } catch (e) {}
+  if (hadData && seen < WHATS_NEW[0].v && !params.has('add') && !params.has('dictate')) setTimeout(() => showNews(seen), 400);
+}
 navigator.storage?.persist?.().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
 if (localVersion.revision) save();

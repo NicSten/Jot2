@@ -110,6 +110,8 @@
     migrateGoals();
     lastLocalData = JSON.stringify(cloudData(S));
     remember(localVersion);
+    // a copy saved by an older Jot still has Daily 3 slots; move them to blocks and save that back
+    if (migrateBlocks()) save();
     open = openDoc = openGoal = openBuild = null;
     renderAll();
   }

@@ -1,7 +1,7 @@
 {
   "name": "Jot",
   "short_name": "Jot",
-  "description": "Daily three habit tracker and quick notes with projects and subtasks.",
+  "description": "Time-blocked day planner and quick notes with projects and subtasks.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -14,6 +14,6 @@
   "shortcuts": [
     { "name": "Quick note", "short_name": "Note", "url": "./?add=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "Voice note", "short_name": "Voice", "url": "./?dictate=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Daily three", "short_name": "Today", "url": "./?today=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "Today’s plan", "short_name": "Today", "url": "./?today=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

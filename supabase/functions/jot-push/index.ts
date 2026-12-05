@@ -1,7 +1,7 @@
 // Jot push reminders: a Supabase Edge Function.
 //
 // pg_cron calls it every minute (see push-setup.sql). It reads each signed-up user's Jot backup, works out what is
-// due in their time zone (scheduled items in the day's flow, the morning Daily 3 nudge and the evening check-in)
+// due in their time zone (time blocks as they start, the morning plan and the evening check-in)
 // and sends a Web Push to every device they turned notifications on for. Each reminder is recorded in
 // jot_push_sent first, so it goes out once even if a run overlaps or repeats.
 //
@@ -84,24 +84,19 @@ async function sendPush(sub: Sub, keys: Keys, message: object, subject: string) 
 }
 
 /* ---------- what is due (mirrors the app's day logic in index.html) ---------- */
-const WEEKDAY = [['am', 'Morning'], ['pmBig', 'Evening, big one'], ['pmSmall', 'Evening, small one']];
-const WEEKEND = [['am', 'Morning'], ['wkBig', 'Daytime, big one'], ['pmBig', 'Evening, big two'], ['pmSmall', 'Evening, small one']];
 const dayNum = (k: string) => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
-const diffDays = (a: string, b: string) => dayNum(b) - dayNum(a);
 const mins = (hm: string) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
-const isWeekend = (k: string) => [0, 6].includes(new Date(dayNum(k) * 864e5).getUTCDay());
+const weekday = (k: string) => new Date(dayNum(k) * 864e5).getUTCDay();
 const shiftYears = (k: string, n: number) => `${+k.slice(0, 4) + n}${k.slice(4)}`;
 // deno-lint-ignore no-explicit-any
 type Jot = any;
-function slotsFor(S: Jot, k: string) {
-  const d = S.days?.[k] || {}, hide = d._hide || [];
-  return (isWeekend(k) ? WEEKEND : WEEKDAY).filter(([key]) => !hide.includes(key)).map(([key]) => key).concat(d._extra || []);
-}
-function slotTask(S: Jot, k: string, key: string) {
-  const e = S.days?.[k]?.[key];
-  if (e) return { task: e.task || '', done: !!(e.task && e.done) };
-  const r = (S.repeats || []).find((r: Jot) => r.slot === key && k >= r.start && (!r.end || k <= r.end) && diffDays(r.start, k) % r.every === 0);
-  return { task: r ? r.task : '', done: false };
+type Block = { id: string; text: string; time: string; done: boolean };
+// a day's blocks: its own (_items) plus the repeating ones (routine) that fall on it and weren't skipped
+export function blocksOn(S: Jot, k: string): Block[] {
+  const d = S.days?.[k] || {}, skip = d._rskip || [], dow = weekday(k);
+  const rs = (S.routine || []).filter((r: Jot) => k >= r.from && (!r.until || k <= r.until) && (r.dow || []).includes(dow) && !skip.includes(r.id))
+    .map((r: Jot) => ({ id: 'r' + r.id, text: r.text, time: r.time || '', done: !!d._rdone?.[r.id] }));
+  return [...rs, ...(d._items || []).map((i: Jot) => ({ id: i.id, text: i.text, time: i.time || '', done: !!i.done }))];
 }
 function onEvent(ev: Jot, k: string) {
   if (!ev.yearly) return ev.start <= k && k <= ev.end;
@@ -124,29 +119,30 @@ export function dueNotes(S: Jot, at: { k: string; hm: string }): Note[] {
   const p = { ...DEFAULTS, ...(S.notify || {}) }, now = mins(at.hm), k = at.k, out: Note[] = [];
   const due = (hm: string) => now >= mins(hm) && now < mins(hm) + WINDOW;
   const url = './?today';
-  // scheduled items in today's flow
-  if (p.items) for (const it of S.days?.[k]?._items || []) {
+  const blocks = blocksOn(S, k).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+  // time blocks as they come up
+  if (p.items) for (const it of blocks) {
     if (!it.time || it.done) continue;
     const at = Math.max(0, mins(it.time) - (+p.lead || 0));
     if (now >= at && now < at + WINDOW && now <= mins(it.time) + WINDOW)
       out.push({ key: `item:${k}:${it.id}:${it.time}`, tag: `item-${it.id}`, url, title: it.text,
         body: +p.lead && now < mins(it.time) ? `${fmtTime(it.time)}, in ${mins(it.time) - now} min` : `Now, ${fmtTime(it.time)}` });
   }
-  // the Daily 3 nudges skip a paused event day with nothing planned, as the streak does
-  const slots = slotsFor(S, k).map(key => slotTask(S, k, key));
-  const off = (S.events || []).some((ev: Jot) => ev.pause && onEvent(ev, k)) && !slots.some(s => s.task);
+  // a day off (a paused all-day event) with nothing planned gets no nudges
+  const off = (S.events || []).some((ev: Jot) => ev.pause && onEvent(ev, k)) && !blocks.length;
   const goal = S.days?.[k]?._goal;
   if (!off && p.amOn && due(p.am)) {
-    const picked = slots.filter(s => s.task);
-    const body = picked.length === slots.length ? picked.map(s => s.task).join(' · ')
-      : picked.length ? `${picked.length} of ${slots.length} picked. Tap to pick the rest.` : 'Tap to pick today’s tasks.';
-    out.push({ key: `am:${k}`, tag: 'daily3', url, title: picked.length === slots.length ? 'Today’s Daily 3' : 'Plan your Daily 3',
+    const timed = blocks.filter(b => b.time);
+    const body = !blocks.length ? 'Nothing blocked out yet. Tap to plan your day.'
+      : [timed.slice(0, 3).map(b => `${fmtTime(b.time)} ${b.text}`).join('\n'), timed.length > 3 ? `and ${timed.length - 3} more` : '',
+         blocks.length > timed.length ? `${blocks.length - timed.length} for anytime` : ''].filter(Boolean).join('\n');
+    out.push({ key: `am:${k}`, tag: 'plan', url, title: blocks.length ? `Today: ${blocks.length} block${blocks.length === 1 ? '' : 's'}` : 'Plan your day',
       body: goal ? `Goal: ${goal}\n${body}` : body });
   }
-  if (!off && p.pmOn && due(p.pm)) {
-    const done = slots.filter(s => s.done).length, left = slots.filter(s => s.task && !s.done).map(s => s.task);
-    if (done < slots.length) out.push({ key: `pm:${k}`, tag: 'daily3', url, title: `Daily 3: ${done} of ${slots.length} done`,
-      body: left.length ? `Still to go: ${list(left)}` : 'Pick something small and finish the day strong.' });
+  if (!off && p.pmOn && due(p.pm) && blocks.length) {
+    const done = blocks.filter(b => b.done).length, left = blocks.filter(b => !b.done).map(b => b.text);
+    if (left.length) out.push({ key: `pm:${k}`, tag: 'plan', url, title: `${done} of ${blocks.length} done today`,
+      body: `Still open: ${list(left.slice(0, 4))}${left.length > 4 ? ` and ${left.length - 4} more` : ''}` });
   }
   return out;
 }
