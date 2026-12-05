@@ -150,6 +150,7 @@ textarea.field{margin-top:8px;resize:vertical;min-height:84px;line-height:1.45}
 dialog{border:0;border-radius:18px;padding:20px;width:min(94vw,420px);max-height:86dvh;background:var(--surface);color:var(--ink);box-shadow:0 10px 40px rgba(20,30,20,.25)}
 dialog::backdrop{background:rgba(32,38,31,.35)}
 dialog h2{margin:0 0 6px;font-size:1.15rem}
+dialog h2[tabindex]:focus{outline:none}
 dialog p{margin:0 0 4px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
 dialog .field{margin-top:12px}
 .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
@@ -549,7 +550,7 @@ summary.day-h{padding:4px 0}
 </div>
 
 <dialog id="form"><form method="dialog" autocomplete="off">
-  <h2 id="form-title"></h2><p id="form-body"></p>
+  <h2 id="form-title" tabindex="-1" autofocus></h2><p id="form-body"></p>
   <div class="form-grid" id="form-fields"></div>
   <div class="btns">
     <button class="btn" value="ok" id="form-ok">Save</button>
@@ -614,7 +615,7 @@ summary.day-h{padding:4px 0}
 
 <dialog id="pick">
   <div class="pick-head">
-    <h2 id="pick-title"></h2>
+    <h2 id="pick-title" tabindex="-1" autofocus></h2>
     <div class="pick-row">
       <input id="pick-custom" type="search" placeholder="Search notes, or type a new task" aria-label="Search notes, or type a new task" enterkeyhint="done" autocomplete="off">
       <button class="btn" data-act="pick-custom">Use</button>
@@ -3057,6 +3058,10 @@ async function sendToBiz(p, it) {
 /* ---------- what's new ---------- */
 // Add an entry at the top when you send out an update, with a higher v. Each device shows the entries it hasn't seen once.
 const WHATS_NEW = [
+  { v: 4, date: '2026-12-05', title: 'Fewer taps to schedule', items: [
+    'Scheduling something that already has a name no longer pops up the keyboard: tap a time, tap the note, pick a length and tap Add.',
+    'The search box in the picker waits until you tap it, so the keyboard stays down while you browse your notes.'
+  ] },
   { v: 3, date: '2026-12-05', title: 'Drag your blocks around', items: [
     'Drag a block to move it, or drag its bottom edge to make it longer or shorter. On a phone, press and hold the block first, so swiping still scrolls.',
     'Blocks come in set lengths: 30 minutes, 1 hour, 1½ hours, or 2 or 3 hours for the long stretches.',
