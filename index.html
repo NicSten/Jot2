@@ -413,6 +413,11 @@ summary.day-h{padding:4px 0}
 .any{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .fo-add{margin-top:10px}
 .cal .goal-top h2{margin:0}
+/* templates */
+.tpl-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 4px 10px;font-size:.85rem;color:var(--muted)}
+.tpl-chips .chip{font-size:.88rem;padding:6px 12px}
+.wp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:.95rem}
+.wp-row .field{width:auto;min-width:11em;max-width:60%;padding:7px 10px}
 /* week in review */
 .wk-nav{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-weight:600;font-size:.95rem}
 .wk-nav .icon-btn:disabled{opacity:.3}
@@ -462,6 +467,12 @@ summary.day-h{padding:4px 0}
     <div class="wk-nav"><button class="icon-btn" data-act="wr-prev" aria-label="Earlier week">‹</button><span id="week-range"></span><button class="icon-btn" id="week-next" data-act="wr-next" aria-label="Later week">›</button></div>
   </div></header>
   <main><div class="wrap" id="week"></div></main>
+</section>
+
+<!-- Templates and the week plan -->
+<section id="v-tpl" hidden>
+  <header><div class="wrap"><div class="top"><button class="icon-btn" data-tab="today" aria-label="Back to Daily">‹</button><h1>Templates</h1></div></div></header>
+  <main><div class="wrap" id="tpl"></div></main>
 </section>
 
 <!-- Notes -->
@@ -707,7 +718,7 @@ const fresh = () => ({
   days: {}, tab: 'today',
   custom: [], workouts: [], docs: [], docCat: 'all', events: [],
   car: { vehicles: [], cur: null }, pm: [], biz: [], buildSeg: 'pm',
-  goals: [feGoal()], books: [], fold: {}, focus: [], routine: [], reviews: {}
+  goals: [feGoal()], books: [], fold: {}, focus: [], routine: [], reviews: {}, templates: [], weekPlan: { days: {}, auto: false }
 });
 let localVersion = { revision: null, owner: null, base: null, synced: null, attempt: null };
 let cloud = null;
@@ -877,6 +888,8 @@ const HOUR_PX = 56;
 const REPEAT_OPTS = [['none', 'Doesn’t repeat'], ['daily', 'Every day'], ['weekdays', 'Weekdays'], ['weekends', 'Weekends'], ['weekly', 'Every week on this day']];
 const DOW_SETS = { daily: [0, 1, 2, 3, 4, 5, 6], weekdays: [1, 2, 3, 4, 5], weekends: [0, 6] };
 const dayItems = k => S.days[k]?._items || [];
+// blocks planned for just that day, not filled in from a template
+const oneOffs = k => dayItems(k).filter(i => !i.tpl);
 const ruleOn = (r, k) => k >= r.from && (!r.until || k <= r.until) && r.dow.includes(parse(k).getDay()) && !(S.days[k]?._rskip || []).includes(r.id);
 function blocksOn(k) {
   const d = S.days[k] || {};
@@ -910,7 +923,7 @@ function weekStrip(k) {
   const ws = weekStart(k), t = todayKey();
   let h = `<div class="wk-strip" role="group" aria-label="Week">`;
   for (let i = 0; i < 7; i++) {
-    const c = addDays(ws, i), evs = eventsOn(c), n = dayItems(c).length; // repeating blocks would dot every day
+    const c = addDays(ws, i), evs = eventsOn(c), n = oneOffs(c).length; // repeating and template blocks would dot every day
     const lbl = [evs.map(x => x.ev.title).join(', '), n ? plural(n, 'block') : ''].filter(Boolean).join(', ');
     h += `<button class="wk-day${c === k ? ' sel' : ''}${c === t ? ' today' : ''}${evs.length ? ' ev' : ''}" data-act="cal-day" data-day="${c}" aria-pressed="${c === k}" aria-label="${parse(c).toDateString()}${lbl ? ': ' + esc(lbl) : ''}">
       <small>${'MTWTFSS'[i]}</small><b>${parse(c).getDate()}</b><i${n ? ' class="dot"' : ''}></i></button>`;
@@ -985,6 +998,9 @@ function dayView(k) {
   const bs = blocksOn(k), timed = bs.filter(b => b.time), loose = bs.filter(b => !b.time);
   h += `<div class="flow-head"><h2>Your day</h2><button class="soft-btn" data-act="fl-add">+ Block</button></div>`;
   h += `<p class="muted-p small tl-hint">${timed.length ? 'Drag a block to move it, or its bottom edge to change its length. On a phone, press and hold first.' : 'Tap a time to block it out.'}</p>`;
+  // an empty day can start from a template in one tap
+  if (!bs.length && S.templates.length) h += `<div class="tpl-chips"><span>Start from</span>${S.templates.map(t => `<button class="chip" data-act="tp-apply" data-id="${t.id}">${esc(t.name)}</button>`).join('')}</div>`;
+  else if (!bs.length) h += `<div class="tpl-chips"><button class="chip add" data-tab="tpl">Plan a usual day once, reuse it: Templates</button></div>`;
   h += timelineHTML(k, timed);
   if (loose.length) h += `<div class="flow-head"><h2>Anytime</h2></div><ul class="any">${loose.map(anyRow).join('')}</ul>`;
   h += `<div class="flow-add"><button class="add-slot" data-act="fl-add" data-any="1">+ Add for anytime</button></div>`;
@@ -1015,7 +1031,7 @@ function upcoming(t) {
   // one-off timed blocks in the next two weeks (repeating ones would crowd the list)
   for (let i = 1; i <= 14; i++) {
     const k = addDays(t, i);
-    for (const it of dayItems(k)) if (it.time && !it.done)
+    for (const it of oneOffs(k)) if (it.time && !it.done)
       out.push({ k: k + it.time, html: `<button class="ev-row" data-act="cal-day" data-day="${k}"><span>${esc(it.text)}<small>${fmtTime(it.time)}</small></span><span class="ev-when">${i === 1 ? 'Tomorrow' : fmtRange({ start: k, end: k })}</span></button>` });
   }
   return out.sort((a, b) => a.k.localeCompare(b.k)).slice(0, 8);
@@ -1033,7 +1049,7 @@ function calendarHTML(k, up) {
     const bg = evs.length ? 'var(--event-soft)' : past && f > 0 ? `color-mix(in srgb, var(--green) ${Math.round(20 + f * 70)}%, #E4E7E2)` : past ? '#E4E7E2' : 'var(--surface)';
     const lbl = [evs.map(x => x.ev.title).join(', '), st.n ? `${st.done} of ${st.n} done` : ''].filter(Boolean).join(', ');
     h += `<button class="cell day${c === t ? ' today' : ''}${c === k ? ' sel' : ''}${evs.length ? ' ev' : ''}${f >= .67 && past && !evs.length ? ' light' : ''}" style="background:${bg}" data-act="cal-day" data-day="${c}" aria-label="${parse(c).toDateString()}${lbl ? ': ' + esc(lbl) : ''}">
-      <span class="cn">${d}</span>${dayItems(c).length && !past ? '<i class="dot"></i>' : ''}</button>`;
+      <span class="cn">${d}</span>${oneOffs(c).length && !past ? '<i class="dot"></i>' : ''}</button>`;
   }
   h += `</div><div class="grid-key"><span><i class="key-sw g"></i>Blocks done</span><span><i class="key-sw"></i>Event</span><span><i class="dot"></i> Planned</span></div></div>`;
   h += `<div class="grid-wrap"><div class="goal-top"><h2>Coming up</h2><button class="soft-btn" data-act="ev-new">+ Event</button></div>`;
@@ -1041,6 +1057,7 @@ function calendarHTML(k, up) {
   return h + `</div>`;
 }
 function renderToday() {
+  if (autoFill()) save();
   const k = viewDay, st = dayTotals(k);
   $('#day-title').textContent = dayLabel(k);
   $('#day-date').textContent = parse(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -1630,6 +1647,7 @@ function renderDocs() {
 const VIEWS = {
   today: { el: '#v-today', render: () => renderToday(), title: () => 'Daily' },
   week: { el: '#v-week', render: () => renderWeek(), title: () => 'Week in review' },
+  tpl: { el: '#v-tpl', render: () => renderTpl(), title: () => 'Templates' },
   notes: { el: '#v-notes', render: () => renderNotes(), title: () => proj().name },
   work: { el: '#v-work', render: () => renderWork(), title: () => 'Workouts' },
   goals: { el: '#v-goals', render: () => renderGoals(), title: () => 'Goals' },
@@ -1645,7 +1663,7 @@ function renderAll() {
   if (!VIEWS[S.tab]) S.tab = 'today';
   for (const [k, v] of Object.entries(VIEWS)) $(v.el).hidden = k !== S.tab;
   $('#quick-wrap').hidden = S.tab !== 'notes';
-  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === S.tab || (t.dataset.tab === 'more' && MORE_TABS.includes(S.tab)) || (t.dataset.tab === 'today' && S.tab === 'week')));
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === S.tab || (t.dataset.tab === 'more' && MORE_TABS.includes(S.tab)) || (t.dataset.tab === 'today' && ['week', 'tpl'].includes(S.tab))));
   document.title = `${VIEWS[S.tab].title()} · Jot`;
   VIEWS[S.tab].render();
 }
@@ -1764,12 +1782,23 @@ document.addEventListener('click', async e => {
     case 'today-menu': {
       const v = await menu('Daily', [
         { value: 'week', label: 'Week in review', sub: 'Look back at the week and set up the next' },
+        { value: 'tpl', label: 'Templates and week plan', sub: S.templates.length ? `${plural(S.templates.length, 'template')}${S.weekPlan.auto ? ', filling in automatically' : ''}` : 'Your usual days, ready to drop in' },
+        ...(S.templates.length ? [{ value: 'tpl-apply', label: 'Use a template on this day' }] : []),
+        ...(blocksOn(viewDay).length ? [{ value: 'tpl-save', label: 'Save this day as a template' }] : []),
+        ...(dayItems(viewDay).some(i => i.tpl && !i.done) ? [{ value: 'tpl-clear', label: 'Clear template blocks from this day', sub: 'Ones you haven’t checked off' }] : []),
         { value: 'event', label: 'Add an all-day event', sub: 'Hunting trip, holiday, travel day' },
         ...(S.routine.length ? [{ value: 'routine', label: 'Repeating blocks', sub: plural(S.routine.filter(r => !r.until || r.until >= todayKey()).length, 'block') }] : []),
         { value: 'export', label: 'Export backup', sub: 'Everything in Jot' },
         { value: 'import', label: 'Import backup' }
       ]);
       if (v === 'week') openWeek();
+      else if (v === 'tpl') { S.tab = 'tpl'; save(); renderAll(); window.scrollTo(0, 0); }
+      else if (v === 'tpl-apply') {
+        const id = await menu(`Use on ${dayName(viewDay)}`, S.templates.map(t => ({ value: t.id, label: t.name, sub: plural(t.blocks.length, 'block') })));
+        if (id) tplClick('tp-apply', { dataset: { id }, closest: () => null });
+      }
+      else if (v === 'tpl-save') saveDayAsTemplate(viewDay);
+      else if (v === 'tpl-clear') { const d = S.days[viewDay]; d._items = dayItems(viewDay).filter(i => !i.tpl || i.done); save(); renderToday(); toast('Template blocks cleared'); }
       else if (v === 'event') openEvent(null, viewDay);
       else if (v === 'routine') routineMenu();
       else if (v === 'export') exportBackup();
@@ -3058,6 +3087,12 @@ async function sendToBiz(p, it) {
 /* ---------- what's new ---------- */
 // Add an entry at the top when you send out an update, with a higher v. Each device shows the entries it hasn't seen once.
 const WHATS_NEW = [
+  { v: 5, date: '2026-12-05', title: 'Templates for your usual days', items: [
+    'Save the days you plan often, like a workday or a day off, as templates. An empty day shows them at the top: one tap fills it in.',
+    'The week plan gives each day of the week its own template. Turn on "Fill in my days automatically" and the coming week is always blocked out.',
+    'Filled-in days are still yours: drag, resize or delete anything. Each day is only filled once.',
+    'Find it all in the Daily ⋯ menu under Templates and week plan. There’s an example week to start from, and "Save this day as a template" for a day you’ve already planned.'
+  ] },
   { v: 4, date: '2026-12-05', title: 'Fewer taps to schedule', items: [
     'Scheduling something that already has a name no longer pops up the keyboard: tap a time, tap the note, pick a length and tap Add.',
     'The search box in the picker waits until you tap it, so the keyboard stays down while you browse your notes.'
@@ -3115,6 +3150,160 @@ function migrateBlocks() {
   S.blocksV = 1;
   return true;
 }
+
+/* ---------- day templates and the week plan ---------- */
+// S.templates = [{ id, name, blocks: [{ id, text, time, len }] }]: named days you can drop onto any date.
+// S.weekPlan = { days: { weekday (0 = Sunday): templateId }, auto }: which template each day of the week uses; with auto on,
+// Jot fills in the coming week by itself. A day remembers the template it got in _tpl, so it is only ever filled once
+// and your changes to it stay. Template blocks become ordinary blocks on the day (tagged tpl), free to move or delete.
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const weekdayName = i => new Date(2024, 0, 7 + i).toLocaleDateString(undefined, { weekday: 'long' }); // Jan 7 2024 was a Sunday
+const tplById = id => S.templates.find(t => t.id === id);
+const tplBlocks = t => [...t.blocks].sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+function applyTemplate(k, t) {
+  const d = S.days[k] ??= {}, have = blocksOn(k);
+  let n = 0;
+  for (const tb of t.blocks) {
+    if (have.some(b => b.text === tb.text && (b.time || '') === (tb.time || ''))) continue;
+    (d._items ??= []).push({ id: uid(), text: tb.text, ...(tb.time ? { time: tb.time, end: endAfter(tb.time, tb.len || 60) } : {}), done: false, tpl: t.id });
+    n++;
+  }
+  d._tpl = t.id;
+  return n;
+}
+// fill today and the six days after from the week plan, skipping days already filled and days off
+function autoFill() {
+  if (!S.weekPlan.auto) return false;
+  const t = todayKey();
+  let changed = false;
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(t, i), tp = tplById(S.weekPlan.days[parse(k).getDay()]);
+    if (!tp || S.days[k]?._tpl || eventsOn(k).some(x => x.ev.pause)) continue;
+    applyTemplate(k, tp); changed = true;
+  }
+  return changed;
+}
+function fillWeek(ws) {
+  const t = todayKey();
+  let days = 0;
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(ws, i), tp = tplById(S.weekPlan.days[parse(k).getDay()]);
+    if (k < t || !tp) continue;
+    if (applyTemplate(k, tp)) days++;
+  }
+  return days;
+}
+function exampleWeek() {
+  const b = (text, time, len) => ({ id: uid(), text, time, len });
+  const evening = () => [b('Dinner', '18:00', 60), b('Prepare for tomorrow', '20:30', 30), b('Yoga and prayer', '21:00', 30)];
+  const work = { id: uid(), name: 'Workday', blocks: [b('Work', '08:00', 480), ...evening()] };
+  const workout = { id: uid(), name: 'Workday + workout', blocks: [b('Work', '08:00', 480), b('Workout', '16:30', 60), ...evening()] };
+  const off = { id: uid(), name: 'Day off', blocks: evening() };
+  S.templates.push(workout, work, off);
+  // four workouts: Monday, Tuesday, Thursday and Friday after work; Wednesday and the weekend rest
+  Object.assign(S.weekPlan.days, { 1: workout.id, 2: workout.id, 3: work.id, 4: workout.id, 5: workout.id, 6: off.id, 0: off.id });
+}
+let openTpl = null;
+function renderTpl() {
+  const wp = S.weekPlan;
+  const opts = sel => `<option value="">Nothing</option>` + S.templates.map(t => `<option value="${t.id}"${t.id === sel ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
+  let h = `<div class="card"><h2>Week plan</h2>`;
+  if (!S.templates.length) h += `<p class="muted-p">Make a template first, then choose which days of the week use it.</p>`;
+  else {
+    h += WEEK_ORDER.map(i => `<label class="wp-row"><span>${weekdayName(i)}</span><select class="field" data-wp="${i}">${opts(wp.days[i])}</select></label>`).join('');
+    h += `<label class="chk"><input type="checkbox" data-wp-auto${wp.auto ? ' checked' : ''}> Fill in my days automatically, a week ahead</label>
+      <p class="muted-p small">Each day is filled once. After that it’s yours to change, and days off are left empty.</p>
+      <div class="btn-row"><button class="pill" data-act="tp-fill" data-w="0">Fill this week now</button><button class="pill" data-act="tp-fill" data-w="1">Fill next week</button></div>`;
+  }
+  h += `</div>`;
+  for (const t of S.templates) {
+    const isOpen = openTpl === t.id, timed = t.blocks.filter(x => x.time), mins = timed.reduce((a, x) => a + (x.len || 60), 0);
+    const used = WEEK_ORDER.filter(i => wp.days[i] === t.id).map(i => weekdayName(i).slice(0, 3));
+    h += `<div class="card" data-tpl="${t.id}"><div class="goal-top">${isOpen ? `<input class="field title-in" data-tname value="${esc(t.name)}" aria-label="Template name">` : `<h2>${esc(t.name)}</h2>`}
+      <button class="soft-btn" data-act="tp-open">${isOpen ? 'Done' : 'Edit'}</button></div>
+      <p class="muted-p small">${[plural(t.blocks.length, 'block'), mins ? fmtMins(mins) + ' blocked' : '', used.length ? used.join(', ') : ''].filter(Boolean).join(' · ')}</p>
+      <div class="lrows">${tplBlocks(t).map(x => `<button class="lrow" data-act="tp-block" data-b="${x.id}"${isOpen ? '' : ' tabindex="-1"'}><span class="lr-main"><b>${esc(x.text)}</b></span>
+        <span class="lr-val">${x.time ? `${fmtTime(x.time)} – ${fmtTime(endAfter(x.time, x.len || 60))}` : 'Anytime'}</span></button>`).join('')}</div>
+      ${isOpen ? `<div class="actions"><button class="soft-btn" data-act="tp-add">+ Add block</button><button class="danger-btn" data-act="tp-del">Delete template</button></div>`
+        : `<button class="add-slot" data-act="tp-use">Use on a day…</button>`}</div>`;
+  }
+  if (!S.templates.length) h += `<p class="empty small">A template is a day you plan often, like a workday or a day off. Drop it onto any day, or give each day of the week its own.</p>
+    <button class="btn wr-plan" data-act="tp-example">Start with an example week</button>`;
+  h += `<button class="add-slot" data-act="tp-new">+ New template</button>`;
+  $('#tpl').innerHTML = h;
+}
+async function editTplBlock(t, x) {
+  const len = x?.len || 60, lens = LENGTHS.some(([m]) => m === len) ? LENGTHS : [...LENGTHS, [len, fmtMins(len)]].sort((a, b) => a[0] - b[0]);
+  const r = await form({ title: x ? 'Edit block' : `Add to ${t.name}`, ok: x ? 'Save' : 'Add', del: !!x, values: x ? { ...x, len } : { time: '', len: 60 },
+    body: x ? '' : 'Leave the start empty to put it under Anytime.',
+    fields: [{ key: 'text', label: 'What' }, { key: 'len', label: 'How long', type: 'choice', options: [...lens, [240, '4 hr'], [480, '8 hr']].filter((o, i, a) => a.findIndex(z => z[0] === o[0]) === i) },
+      { key: 'time', label: 'Start', type: 'time', half: 1 }] });
+  if (!r) return;
+  if (r === 'delete') t.blocks = t.blocks.filter(z => z !== x);
+  else {
+    if (!r.text) return toast('Add what it is');
+    const data = { text: r.text, time: r.time || '', len: +r.len || 60 };
+    if (x) Object.assign(x, data); else t.blocks.push({ id: uid(), ...data });
+  }
+  save(); renderTpl();
+}
+async function tplClick(act, b) {
+  const t = tplById(b.closest('[data-tpl]')?.dataset.tpl);
+  if (act === 'tp-apply') {
+    const tp = tplById(b.dataset.id); if (!tp) return;
+    const n = applyTemplate(viewDay, tp); save(); renderToday();
+    return toast(n ? `Added ${plural(n, 'block')} from ${tp.name}` : `${tp.name} is already on this day`);
+  }
+  if (act === 'tp-example') { exampleWeek(); save(); renderTpl(); return toast('Example week added. Change it to fit you.'); }
+  if (act === 'tp-new') {
+    const name = await ask({ title: 'New template', input: '', placeholder: 'e.g. Workday, Day off, Travel day', ok: 'Create' });
+    if (!name) return;
+    const nt = { id: uid(), name, blocks: [] }; S.templates.push(nt); openTpl = nt.id; save(); renderTpl();
+    return editTplBlock(nt, null);
+  }
+  if (act === 'tp-fill') {
+    const ws = addDays(weekStart(todayKey()), 7 * +b.dataset.w), n = fillWeek(ws);
+    save(); return toast(n ? `Filled ${plural(n, 'day')}` : 'Nothing to add. Those days already have their template, or none is set above.');
+  }
+  if (!t) return;
+  if (act === 'tp-open') { openTpl = openTpl === t.id ? null : t.id; return renderTpl(); }
+  if (act === 'tp-add') return editTplBlock(t, null);
+  if (act === 'tp-block') { if (openTpl !== t.id) { openTpl = t.id; renderTpl(); } return editTplBlock(t, t.blocks.find(x => x.id === b.dataset.b)); }
+  if (act === 'tp-use') {
+    const today = todayKey(), days = [];
+    for (let i = 0; i < 14; i++) { const k = addDays(today, i); days.push({ value: k, label: i < 2 ? dayLabel(k) : parse(k).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }), sub: blocksOn(k).length ? `${plural(blocksOn(k).length, 'block')} planned` : '' }); }
+    const k = await menu(`Use ${t.name} on`, days); if (!k) return;
+    const n = applyTemplate(k, t); save();
+    return toast(n ? `Added ${plural(n, 'block')} to ${dayName(k)}` : `${t.name} is already on ${dayName(k)}`);
+  }
+  if (act === 'tp-del') {
+    if (!await ask({ title: `Delete ${t.name}?`, body: 'Days it was already used on keep their blocks.', ok: 'Delete', danger: true })) return;
+    S.templates = S.templates.filter(x => x !== t);
+    for (const i of Object.keys(S.weekPlan.days)) if (S.weekPlan.days[i] === t.id) delete S.weekPlan.days[i];
+    openTpl = null; save(); renderTpl();
+  }
+}
+async function saveDayAsTemplate(k) {
+  const bs = blocksOn(k);
+  if (!bs.length) return toast('Block out this day first, then save it');
+  const name = await ask({ title: 'Save as a template', body: `${plural(bs.length, 'block')} from ${dayName(k)}.`, input: '', placeholder: 'e.g. Workday', ok: 'Save' });
+  if (!name) return;
+  S.templates.push({ id: uid(), name, blocks: bs.map(x => ({ id: uid(), text: x.text, time: x.time || '', len: blockLen(x) || 60 })) });
+  save(); toast(`Saved ${name}. Find it under Templates.`);
+}
+$('#tpl').addEventListener('input', e => {
+  if (!e.target.matches('[data-tname]')) return;
+  const t = tplById(e.target.closest('[data-tpl]').dataset.tpl), v = e.target.value.trim();
+  if (t && v) { t.name = v; save(); }
+});
+$('#tpl').addEventListener('change', e => {
+  const el = e.target;
+  if (el.matches('[data-wp]')) { if (el.value) S.weekPlan.days[el.dataset.wp] = el.value; else delete S.weekPlan.days[el.dataset.wp]; }
+  else if (el.matches('[data-wp-auto]')) { S.weekPlan.auto = el.checked; if (el.checked && autoFill()) toast('Filled in the coming week'); }
+  else return;
+  save(); renderTpl();
+});
+$('#tpl').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-tname]')) { e.preventDefault(); e.target.blur(); } });
 
 /* ---------- voice notes ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3259,6 +3448,7 @@ document.addEventListener('click', ev => {
   else if (act.startsWith('nt-')) notifyClick(act, b);
   else if (/^(fl-|fo-|tl-|cal-)/.test(act)) dailyClick(act, b);
   else if (act.startsWith('wr-')) weekClick(act, b);
+  else if (act.startsWith('tp-')) tplClick(act, b);
   else if (act === 'm-news') showNews(0, true);
   else if (pre === 'b-') buildClick(act, b);
   else if (pre === 'v-') voiceClick(act);
